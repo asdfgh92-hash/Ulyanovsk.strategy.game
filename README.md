@@ -40,3 +40,6 @@
 
 ## 👤 Автор
 Разработано **asdfgh92-hash**
+
+## Играть/поделиться
+https://asdfgh92-hash.github.io/Ulyanovsk.strategy.game/
