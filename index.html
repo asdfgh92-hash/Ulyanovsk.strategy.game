@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ulyanovsk.V8.2 (Public)</title>
+<style>
+* { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+body {
+margin: 0; padding: 6px;
+background: #0b0f19; color: #fff;
+font-family: system-ui, -apple-system, sans-serif;
+display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+}
+.top-bar {
+display: flex; justify-content: space-between; align-items: center; gap: 4px;
+background: #1e293b; padding: 6px 8px; border-radius: 10px;
+margin-bottom: 5px; border: 1px solid #334155;
+}
+.stats-group { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.badge { background: #3b82f6; padding: 4px 7px; border-radius: 7px; font-weight: 800; font-size: 11px; white-space: nowrap; }
+.money-badge { background: #d97706; padding: 4px 7px; border-radius: 7px; font-weight: 800; font-size: 11px; color: #fef3c7; white-space: nowrap; }
+.name-badge { background: #0f172a; border: 1px solid #38bdf8; padding: 3px 6px; border-radius: 7px; font-weight: 700; font-size: 11px; color: #7dd3fc; white-space: nowrap; cursor: pointer; }
+.diff-badge {
+background: #334155; border: 1px solid #64748b; padding: 3px 6px;
+border-radius: 7px; font-weight: 800; font-size: 11px; color: #f8fafc;
+cursor: pointer; white-space: nowrap;
+}
+.morale-badge { cursor: pointer; transition: background 0.3s; }
+.morale-low { background: #dc2626; color: #fecaca; }
+.morale-mid { background: #d97706; color: #fef3c7; }
+.morale-high { background: #16a34a; color: #dcfce7; }
+.top-btns { display: flex; gap: 4px; }
+.icon-btn {
+border: none; border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 800; color: #fff; cursor: pointer;
+}
+.btn-3d { background: #0891b2; }
+.btn-case { background: #8b5cf6; }
+.btn-casino { background: #ec4899; }
+.btn-chat { background: #0284c7; position: relative; }
+.btn-cheat { background: #b45309; }
+.btn-sound { background: #475569; }
+.unread-dot {
+position: absolute; top: -3px; right: -3px; width: 9px; height: 9px;
+background: #ef4444; border-radius: 50%; display: none; border: 1px solid #fff;
+}
+.tv-row { display: flex; gap: 5px; margin-bottom: 5px; align-items: stretch; }
+.tv-box {
+flex: 1; background: #090d16; border: 2px solid #475569; border-radius: 9px;
+padding: 4px 8px; display: flex; align-items: center; gap: 6px;
+overflow: hidden; box-shadow: inset 0 0 10px rgba(0,0,0,0.9); cursor: pointer;
+}
+.tv-box:active { border-color: #38bdf8; }
+.tv-tag {
+background: #dc2626; color: #fff; font-size: 9px; font-weight: 900;
+padding: 3px 5px; border-radius: 4px; white-space: nowrap; flex-shrink: 0;
+}
+.tv-tag.toon { background: #16a34a; }
+.tv-tag.cat { background: #9333ea; }
+.tv-screen { flex: 1; overflow: hidden; white-space: nowrap; font-size: 11px; color: #cbd5e1; }
+.tv-marquee { display: inline-block; padding-left: 100%; animation: marquee 13s linear infinite; }
+@keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+.tv-remote {
+background: #334155; border: 2px solid #64748b; border-radius: 9px;
+padding: 0 9px; color: #fff; font-size: 11px; font-weight: 800;
+display: flex; align-items: center; justify-content: center; cursor: pointer;
+white-space: nowrap;
+}
+.tv-remote:active { transform: scale(0.95); background: #475569; }
+.status-strip {
+background: #172033; padding: 5px 10px; border-radius: 8px;
+font-size: 12px; font-weight: 600; color: #f8fafc; margin-bottom: 5px;
+text-align: center; border-left: 3px solid #38bdf8;
+min-height: 32px; display: flex; align-items: center; justify-content: center;
+}
+.map-container {
+position: relative; flex: 1;
+background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+border-radius: 14px; border: 2px solid #334155; overflow: hidden;
+}
+svg.lines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.volga {
+position: absolute; left: 68%; top: -5%; width: 6%; height: 110%;
+background: rgba(14, 165, 233, 0.25); border-left: 2px dashed #38bdf8; border-right: 2px dashed #38bdf8;
+transform: rotate(7deg); pointer-events: none; z-index: 0;
+}
+.volga-label {
+position: absolute; left: 69.2%; top: 44%; color: #38bdf8; font-size: 10px;
+font-weight: bold; writing-mode: vertical-rl; letter-spacing: 3px; opacity: 0.8; z-index: 0; pointer-events: none;
+}
+.easter-rock {
+position: absolute; right: 6px; top: 6px; font-size: 16px; opacity: 0.6;
+cursor: pointer; z-index: 15; padding: 4px;
+}
+.cat-widget {
+position: absolute; left: 6%; top: 76%; z-index: 20;
+background: rgba(15, 23, 42, 0.92); border: 2px solid #f59e0b;
+border-radius: 12px; padding: 5px 8px; display: flex; align-items: center; gap: 5px;
+cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+transition: left 3.2s ease-in-out, top 3.2s ease-in-out;
+}
+.cat-widget.sleeping { border-color: #64748b; opacity: 0.85; background: rgba(15, 23, 42, 0.96); }
+.cat-widget.sleeping .cat-speech { color: #94a3b8; }
+.cat-widget:active { transform: scale(0.92); }
+.cat-emoji { font-size: 20px; }
+.cat-speech { font-size: 10px; color: #fde68a; max-width: 115px; line-height: 1.15; font-weight: 600; }
+.node {
+position: absolute; transform: translate(-50%, -50%);
+width: 21%; min-width: 68px; max-width: 102px;
+padding: 5px 3px; border-radius: 10px; text-align: center;
+border: 2px solid rgba(255,255,255,0.25);
+box-shadow: 0 3px 6px rgba(0,0,0,0.45);
+cursor: pointer; z-index: 5; transition: transform 0.15s, box-shadow 0.15s;
+}
+.node.village { border-radius: 16px; border-style: dotted; min-width: 64px; max-width: 92px; padding: 4px 2px; }
+.node.owner-0 { background: #475569; color: #f1f5f9; }
+.node.owner-1 { background: #2563eb; border-color: #93c5fd; }
+.node.owner-2 { background: #dc2626; border-color: #fca5a5; }
+.node.selected { outline: 3px solid #facc15; z-index: 12; transform: translate(-50%, -50%) scale(1.07); }
+.node.target { outline: 3px dashed #4ade80; z-index: 10; }
+.node.flash-red { animation: flashRed 0.4s ease-out; }
+.node.flash-gold { animation: flashGold 0.5s ease-out; }
+@keyframes flashRed { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 100% { box-shadow: 0 0 20px 10px rgba(239, 68, 68, 0); } }
+@keyframes flashGold { 0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); } 100% { box-shadow: 0 0 20px 10px rgba(250, 204, 21, 0); } }
+.d-name { font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-army { font-size: 13px; font-weight: 800; margin-top: 1px; }
+.node.hostage-alert {
+border-color: #facc15 !important;
+box-shadow: 0 0 14px rgba(250, 204, 21, 0.85) !important;
+animation: pulseHostage 0.9s infinite alternate;
+}
+@keyframes pulseHostage {
+0% { transform: translate(-50%, -50%) scale(1); }
+100% { transform: translate(-50%, -50%) scale(1.09); }
+}
+.hostage-tag {
+font-size: 9px; font-weight: 900; color: #fef08a;
+background: #991b1b; border-radius: 4px; padding: 1px 4px; margin-top: 2px;
+}
+.floating-text {
+position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+font-size: 14px; font-weight: 900; pointer-events: none; z-index: 20;
+animation: floatUp 1.2s ease-out forwards; white-space: nowrap;
+text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+}
+@keyframes floatUp { 0% { opacity: 1; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(-35px); } }
+.chat-preview {
+background: #1e293b; border: 1px solid #334155; border-radius: 8px;
+padding: 5px 9px; margin-top: 5px; font-size: 11px; color: #cbd5e1;
+display: flex; align-items: center; gap: 6px; cursor: pointer;
+}
+.chat-sender { font-weight: 800; color: #f87171; white-space: nowrap; }
+.chat-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.bottom-bar { display: flex; gap: 6px; margin-top: 5px; }
+button.btn-end {
+flex: 1; padding: 12px; border: none; border-radius: 10px;
+background: #10b981; color: white; font-size: 14px; font-weight: 800; cursor: pointer;
+}
+button.btn-restart {
+padding: 12px 12px; border: none; border-radius: 10px;
+background: #334155; color: #cbd5e1; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.modal-bg {
+position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px;
+}
+.modal-box {
+background: #1e293b; border: 2px solid #475569; border-radius: 16px;
+width: 100%; max-width: 380px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+max-height: 85vh; overflow-y: auto;
+}
+.modal-title { font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+.close-btn { background: #475569; border: none; color: #fff; border-radius: 8px; padding: 4px 10px; font-weight: bold; cursor: pointer; }
+.start-box {
+background: linear-gradient(160deg, #1e293b, #0f172a);
+border: 2px solid #38bdf8; border-radius: 18px;
+width: 100%; max-width: 360px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+text-align: center;
+}
+.name-input {
+width: 100%; background: #090d16; border: 2px solid #38bdf8; border-radius: 10px;
+padding: 10px 12px; color: #fff; font-size: 15px; font-weight: 700; text-align: center;
+user-select: text;
+}
+.name-input:focus { outline: none; border-color: #facc15; }
+.preset-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.preset-chip {
+background: #334155; border: 1px solid #475569; color: #e2e8f0;
+border-radius: 20px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.preset-chip:active { background: #0284c7; }
+.card-item {
+background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.card-info { font-size: 12px; }
+.card-title { font-weight: 800; font-size: 13px; color: #f8fafc; }
+.action-btn {
+border: none; border-radius: 8px; padding: 8px 10px; color: #fff; font-weight: 800; font-size: 12px;
+white-space: nowrap; cursor: pointer;
+}
+.result-banner {
+background: #312e81; border: 1px solid #6366f1; padding: 8px; border-radius: 8px;
+font-size: 12px; text-align: center; color: #e0e7ff; min-height: 36px;
+display: flex; align-items: center; justify-content: center;
+}
+.tv-full-screen {
+background: #020617; border: 2px solid #38bdf8; border-radius: 12px;
+padding: 12px; font-size: 13px; line-height: 1.45; color: #f1f5f9;
+}
+.call-box {
+background: linear-gradient(160deg, #064e3b, #0f172a);
+border: 3px solid #34d399; border-radius: 20px;
+width: 100%; max-width: 340px; padding: 20px; text-align: center;
+box-shadow: 0 0 30px rgba(52, 211, 153, 0.5);
+animation: ringShake 0.4s infinite alternate;
+}
+@keyframes ringShake { 0% { transform: rotate(-1.5deg); } 100% { transform: rotate(1.5deg); } }
+.call-btns { display: flex; gap: 12px; margin-top: 16px; }
+.btn-accept { flex: 1; background: #10b981; border: none; border-radius: 12px; padding: 12px; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
+.btn-decline { flex: 1; background: #ef4444; border: none; border-radius: 12px; padding: 12px; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
+.chat-history {
+background: #0f172a; border-radius: 10px; padding: 10px; height: 170px;
+overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px;
+}
+.msg-ai { background: #7f1d1d; padding: 6px 9px; border-radius: 10px 10px 10px 2px; align-self: flex-start; max-width: 85%; }
+.msg-ai.action { border: 1px solid #facc15; box-shadow: 0 0 8px rgba(250, 204, 21, 0.3); }
+.msg-me { background: #1d4ed8; padding: 6px 9px; border-radius: 10px 10px 2px 10px; align-self: flex-end; max-width: 85%; }
+.reply-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.reply-btn {
+background: #334155; border: 1px solid #475569; color: #f8fafc;
+border-radius: 8px; padding: 7px 5px; font-size: 11px; font-weight: 600; text-align: center;
+cursor: pointer;
+}
+.cheat-btn {
+padding: 10px; border: none; border-radius: 9px; font-size: 12px;
+font-weight: 700; color: #fff; text-align: left; background: #334155; cursor: pointer;
+}
+.promo-row { display: flex; gap: 6px; }
+.promo-input {
+flex: 1; background: #0f172a; border: 1px solid #475569; border-radius: 8px;
+padding: 8px; color: #fff; font-size: 13px; text-transform: uppercase;
+user-select: text;
+}
+.spec-overlay {
+position: fixed; inset: 0; background: #070b14; z-index: 90;
+display: none; flex-direction: column; padding: 8px;
+}
+.spec-top {
+display: flex; justify-content: space-between; align-items: center; gap: 6px;
+background: #1e293b; border: 2px solid #ef4444; border-radius: 10px;
+padding: 6px 10px; margin-bottom: 5px;
+}
+.spec-title { font-weight: 900; font-size: 13px; color: #fca5a5; }
+.btn-back-map {
+background: #334155; border: 1px solid #64748b; color: #fff;
+border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.spec-map {
+position: relative; flex: 1;
+background: radial-gradient(circle at center, #1c2836 0%, #0b121e 100%);
+border-radius: 14px; border: 2px solid #ef4444; overflow: hidden;
+}
+.spec-rail {
+position: absolute; left: 0; top: 18%; width: 100%; height: 14px;
+background: repeating-linear-gradient(90deg, #475569 0 6px, transparent 6px 14px);
+border-top: 2px solid #94a3b8; border-bottom: 2px solid #94a3b8;
+opacity: 0.45; pointer-events: none; z-index: 0;
+}
+.spec-rail-label {
+position: absolute; left: 8px; top: calc(18% - 14px); font-size: 9px;
+font-weight: 800; color: #94a3b8; letter-spacing: 1px; pointer-events: none;
+}
+.spec-node {
+position: absolute; transform: translate(-50%, -50%);
+width: 26%; min-width: 82px; max-width: 118px;
+padding: 5px 4px; border-radius: 10px; text-align: center;
+border: 2px solid rgba(255,255,255,0.28);
+box-shadow: 0 3px 8px rgba(0,0,0,0.6);
+cursor: pointer; z-index: 5;
+}
+.spec-node.owner-0 { background: #475569; color: #f1f5f9; }
+.spec-node.owner-1 { background: #2563eb; border-color: #93c5fd; }
+.spec-node.owner-2 { background: #dc2626; border-color: #fca5a5; }
+.spec-node.selected { outline: 3px solid #facc15; z-index: 12; transform: translate(-50%, -50%) scale(1.07); }
+.spec-node.target { outline: 3px dashed #4ade80; z-index: 10; }
+.spec-node.tower { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.45); }
+.spec-sub { font-size: 8px; color: #fde047; font-weight: 700; }
+.hostage-box {
+background: linear-gradient(160deg, #450a0a, #0f172a);
+border: 2px solid #f59e0b; border-radius: 18px;
+width: 100%; max-width: 370px; padding: 16px;
+display: flex; flex-direction: column; gap: 10px;
+box-shadow: 0 0 25px rgba(245, 158, 11, 0.45);
+}
+.diff-grid { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 4px; }
+.diff-option {
+background: #0f172a; border: 2px solid #334155; border-radius: 10px;
+padding: 9px 12px; text-align: left; color: #f8fafc; cursor: pointer;
+display: flex; justify-content: space-between; align-items: center;
+}
+.diff-option.active { border-color: #38bdf8; background: #1e293b; }
+.diff-name { font-weight: 900; font-size: 13px; }
+.diff-desc { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+.shooter-overlay {
+position: fixed; inset: 0; background: #05080f; z-index: 200;
+display: none; flex-direction: column; padding: 8px;
+}
+.shooter-top {
+display: flex; justify-content: space-between; align-items: center; gap: 6px;
+background: #1e293b; border: 2px solid #38bdf8; border-radius: 10px;
+padding: 6px 10px; margin-bottom: 5px;
+}
+.shooter-title { font-weight: 900; font-size: 13px; color: #7dd3fc; }
+.shooter-hud { font-size: 12px; font-weight: 800; color: #facc15; }
+.btn-close-shooter {
+background: #334155; border: 1px solid #64748b; color: #fff;
+border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.shooter-canvas-wrap {
+position: relative; flex: 1; background: #0b1220;
+border-radius: 12px; border: 2px solid #334155; overflow: hidden;
+}
+#shooterCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.shooter-start-screen {
+position: absolute; inset: 0; display: flex; flex-direction: column;
+align-items: center; justify-content: center; gap: 14px;
+background: radial-gradient(circle at center, #1e293b 0%, #05080f 100%);
+text-align: center; padding: 20px;
+}
+.shooter-start-title {
+font-size: 28px; font-weight: 900; color: #f8fafc;
+letter-spacing: 2px; text-shadow: 0 0 18px #38bdf8;
+}
+.shooter-start-sub { font-size: 12px; color: #94a3b8; max-width: 260px; line-height: 1.4; }
+.btn-start-shooter {
+background: #10b981; border: none; border-radius: 12px;
+padding: 14px 28px; color: #fff; font-weight: 900; font-size: 15px; cursor: pointer;
+box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+}
+.btn-start-shooter:active { transform: scale(0.95); }
+.shooter-joystick {
+position: absolute; left: 14px; bottom: 14px; width: 90px; height: 90px;
+border-radius: 50%; background: rgba(56, 189, 248, 0.15);
+border: 2px solid rgba(56, 189, 248, 0.5); touch-action: none; z-index: 5;
+}
+.shooter-stick {
+position: absolute; left: 50%; top: 50%; width: 40px; height: 40px;
+border-radius: 50%; background: #38bdf8; transform: translate(-50%, -50%);
+pointer-events: none;
+}
+.btn-shoot {
+position: absolute; right: 18px; bottom: 18px; width: 76px; height: 76px;
+border-radius: 50%; background: #ef4444; border: 3px solid #fca5a5;
+color: #fff; font-size: 22px; font-weight: 900; cursor: pointer; z-index: 5;
+touch-action: none;
+}
+.btn-shoot:active { transform: scale(0.9); }
+.shooter-gameover {
+position: absolute; inset: 0; display: none; flex-direction: column;
+align-items: center; justify-content: center; gap: 12px;
+background: rgba(5, 8, 15, 0.92); text-align: center; padding: 20px; z-index: 10;
+}
+.spec-defeat-box {
+background: linear-gradient(160deg, #450a0a, #0f172a);
+border: 2px solid #ef4444; border-radius: 18px;
+width: 100%; max-width: 340px; padding: 16px; text-align: center;
+box-shadow: 0 0 25px rgba(239, 68, 68, 0.45);
+}
+</style>
+</head>
+<body>
+<div class="top-bar">
+<div class="stats-group">
+<div class="badge" id="turnText">Ход 1</div>
+<div class="money-badge" id="moneyText">💰 100</div>
+<div class="badge morale-badge morale-mid" id="moraleBadge" onclick="showMoraleDetails()" title="Мораль и множители">🔥 50%</div>
+<div class="diff-badge" id="diffBadge" onclick="openDiffModal()" title="Сменить сложность ИИ">⚔️ Средний</div>
+<div class="name-badge" id="playerBadge" onclick="openNameModal()" title="Сменить имя">🎖️ Командир</div>
+</div>
+<div class="top-btns">
+<button class="icon-btn btn-sound" id="btnSound" onclick="toggleSound()" title="Звук">🔊</button>
+<button class="icon-btn btn-3d" id="btn3D" onclick="handle3DClick()" title="3D">🎮</button>
+<button class="icon-btn btn-case" onclick="openModal('caseModal')">🎁</button>
+<button class="icon-btn btn-casino" onclick="openModal('casinoModal')">🎲</button>
+<button class="icon-btn btn-chat" onclick="openChat()">💬<span class="unread-dot" id="unreadDot"></span></button>
+<button class="icon-btn btn-cheat" onclick="openModal('cheatModal')">⚡</button>
+</div>
+</div>
+<div class="tv-row">
+<div class="tv-box" onclick="openTvFull()">
+<div class="tv-tag" id="tvTag">📺 НОВОСТИ</div>
+<div class="tv-screen">
+<div class="tv-marquee" id="tvText">Эфир Ульяновск-24: Нажмите на телевизор, чтобы развернуть экран!</div>
+</div>
+</div>
+<button class="tv-remote" onclick="nextTvChannel()">🎛️ Пульт</button>
+</div>
+<div class="status-strip" id="statusText">Нажми на свой синий район!</div>
+<div class="map-container" id="map">
+<div class="volga"></div>
+<div class="volga-label">Р. ВОЛГА</div>
+<div class="easter-rock" onclick="clickRock()" title="Камень на берегу">🪨</div>
+<div class="cat-widget" onclick="petCat()">
+<div class="cat-emoji" id="catEmoji">🐱</div>
+<div class="cat-speech" id="catSpeech">Мяу! Погладь меня!</div>
+</div>
+<svg class="lines" id="linesSvg"></svg>
+</div>
+<div class="chat-preview" onclick="openChat()">
+<span class="chat-sender">Генерал Заволжья:</span>
+<span class="chat-text" id="chatPreviewText">Заволжье не сдадим!</span>
+<span style="color:#38bdf8; font-weight:bold;">Ответить ▸</span>
+</div>
+<div class="bottom-bar">
+<button class="btn-restart" onclick="confirmRestart()">↻</button>
+<button class="btn-end" onclick="endTurn()">ЗАКОНЧИТЬ ХОД ➔</button>
+</div>
+<div class="modal-bg" id="nameModal" style="display:flex;">
+<div class="start-box">
+<div style="font-size:11px; font-weight:800; color:#38bdf8; letter-spacing:1px;">ULYANOVSK.V8.2 (PUBLIC)</div>
+<div style="font-size:19px; font-weight:900; color:#f8fafc;">🎖️ Представься штабу!</div>
+<div style="font-size:12px; color:#cbd5e1;">Вражеский Генерал Заволжья, кот Барсик и телеэфир будут обращаться к тебе по имени.</div>
+<input class="name-input" id="playerNameInput" maxlength="16" placeholder="Введи имя или позывной...">
+<div class="preset-row">
+<button class="preset-chip" onclick="pickPresetName('Симбир')">Симбир</button>
+<button class="preset-chip" onclick="pickPresetName('Волгарь')">Волгарь</button>
+<button class="preset-chip" onclick="pickPresetName('УАЗик')">УАЗик</button>
+<button class="preset-chip" onclick="pickPresetName('Комбат')">Комбат</button>
+</div>
+<div id="startDiffRow" style="display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-top:2px;"></div>
+<button id="btnContinue" class="action-btn" style="background:#0891b2; padding:12px; font-size:14px; margin-top:4px; display:none;" onclick="loadGameAndStart()">▶️ Продолжить игру</button>
+<button class="action-btn" style="background:#10b981; padding:12px; font-size:14px; margin-top:4px;" onclick="confirmPlayerName()">🚀 В БОЙ ЗА ОБЛАСТЬ!</button>
+</div>
+</div>
+<div class="modal-bg" id="districtActionModal">
+<div class="modal-box">
+<div class="modal-title">
+<span id="districtActionTitle">Управление районом</span>
+<button class="close-btn" onclick="closeModal('districtActionModal')">✕</button>
+</div>
+<div class="card-item">
+<div class="card-info">
+<div class="card-title">🏰 Укрепить район</div>
+<div>Постоянный бонус +20% к защите (макс. 1 раз)</div>
+</div>
+<button class="action-btn" style="background:#f59e0b;" onclick="fortifyDistrict()">80 💰</button>
+</div>
+<div class="card-item">
+<div class="card-info">
+<div class="card-title">🪖 Срочный призыв</div>
+<div>Мгновенно +4 бойца (1 раз за ход)</div>
+</div>
+<button class="action-btn" style="background:#2563eb;" onclick="draftDistrict()">50 💰</button>
+</div>
+</div>
+</div>
+<div class="modal-bg" id="tvFullModal">
+<div class="modal-box">
+<div class="modal-title">
+<span id="tvFullHeader">📺 Телевизор — Канал 1</span>
+<button class="close-btn" onclick="closeModal('tvFullModal')">✕</button>
+</div>
+<div class="tv-full-screen" id="tvFullBody"></div>
+<div style="display:flex; gap:8px;">
+<button class="action-btn" style="flex:1; background:#0284c7;" onclick="nextTvChannel(); renderTvFull();">🎛️ Следующий канал</button>
+<button class="action-btn" style="flex:1; background:#16a34a;" onclick="nextTvShow(); renderTvFull();">⏭️ Другая передача</button>
+</div>
+</div>
+</div>
+<div class="modal-bg" id="callModal">
+<div class="call-box">
+<div style="font-size:38px;">📞</div>
+<div style="font-size:17px; font-weight:900; color:#6ee7b7; margin-top:6px;">ВХОДЯЩИЙ ЗВОНОК</div>
+<div style="font-size:13px; color:#d1fae5; margin-top:4px;">Генерал Заволжья предлагает ПЕРЕМИРИЕ!</div>
+<div style="font-size:11px; color:#a7f3d0; margin-top:6px;" id="callOfferText">«Давай заключим мир! Поделим область по Волге и получим по +150 монет!»</div>
+<div class="call-btns">
+<button class="btn-accept" onclick="acceptPeace()">✅ Принять мир</button>
+<button class="btn-decline" onclick="declinePeace()">❌ Сбросить</button>
+</div>
+</div>
+</div>
+<div class="modal-bg" id="caseModal">
+<div class="modal-box">
+<div class="modal-title">
+<span>🎁 Военторг и Кейсы</span>
+<button class="close-btn" onclick="closeModal('caseModal')">✕</button>
+</div>
+<div class="result-banner" id="caseResult">Выбери ящик или угощение для кота!</div>
+<div class="card-item">
+<div class="card-info">
+<div class="card-title">🐟 Вискас для Барсика</div>
+<div>Кот даёт +12 отрядов и секретный бонус!</div>
+</div>
+<button class="action-btn" style="background:#f59e0b;" onclick="feedCat()">💰 60</button>
+</div>
+<div class="card-item">
+<div class="card-info">
+<div class="card-title">📦 Кейс «УАЗ-Патриот»</div>
+<div>Отряды (+6..+15) или монеты</div>
+</div>
+<button class="action-btn" style="background:#8b5cf6;" onclick="openCase('uaz', 80)">💰 80</button>
+</div>
+<div class="card-item">
+<div class="card-info">
+<div class="card-title">✈️ Кейс «Авиастар»</div>
+<div>Авиаудар по врагу или перехват района!</div>
+</div>
+<button class="action-btn" style="background:#db2777;" onclick="openCase('avia', 160)">💰 160</button>
+</div>
+</div>
+</div>
+<div class="modal-bg" id="casinoModal">
+<div class="modal-box">
+<div class="modal-title">
+<span>🎲 Штабной клуб и ставки</span>
+<button class="close-btn" onclick="closeModal('casinoModal')">✕</button>
+</div>
+<div class="result-banner" id="casinoResult">Сыграй с Генералом на монеты или войска!</div>
+<div class="card-item">
+<div class="card-info">
+<div class="card-title">🎲 Кости на 50 монет</div>
+<div>Бросок кубиков: у кого больше — забирает банк</div>
+</div>
+<button class="action-btn" style="background:#ec4899;" onclick="playDice()">Бросить</button>
+</div>
+<div class="card-item">
+<div class="card-info">
+<div class="card-title">🪙 Монетка на отряды</div>
+<div>Ставка 5 бойцов: угадал — получи +12!</div>
+</div>
+<button class="action-btn" style="background:#0284c7;" onclick="playCoin()">Орёл/Решка</button>
+</div>
+<div class="card-item">
+<div class="card-info">
+<div class="card-title">🎰 Симбирский слот</div>
+<div>Ставка 40 монет — джекпот 💰 300!</div>
+</div>
+<button class="action-btn" style="background:#d97706;" onclick="playSlot()">Крутить</button>
+</div>
+</div>
+</div>
+<div class="modal-bg" id="chatModal">
+<div class="modal-box">
+<div class="modal-title">
+<span>📻 Рация с Генералом Заволжья</span>
+<button class="close-btn" onclick="closeModal('chatModal')">✕</button>
+</div>
+<div class="chat-history" id="chatHistory"></div>
+<div class="reply-grid">
+<button class="reply-btn" onclick="sendReply('Сдавайся, Заволжье наше!')">🏳️ Сдавайся!</button>
+<button class="reply-btn" onclick="sendReply('Мосты и переправы под нашим контролем!')">🌉 Мосты под контролем</button>
+<button class="reply-btn" onclick="sendReply('Наша тактика безупречна, диверсанты не пройдут!')">🛡️ Тактика и оборона</button>
+<button class="reply-btn" onclick="sendReply('Барсик передаёт тебе привет!')">🐱 Привет от кота</button>
+<button class="reply-btn" onclick="sendReply('Давай сыграем в кости на район!')">🎲 Го в кости</button>
+<button class="reply-btn" style="grid-column:1/-1; background:#7f1d1d; border-color:#f87171;" onclick="captureEnemyHostages()">🕵️ Диверсия: Захватить заложников (70 💰)</button>
+</div>
+</div>
+</div>
+<div class="modal-bg" id="cheatModal">
+<div class="modal-box">
+<div class="modal-title">
+<span>⚡ Секретный пульт</span>
+<button class="close-btn" onclick="closeModal('cheatModal')">✕</button>
+</div>
+<div class="promo-row">
+<input class="promo-input" id="promoInput" placeholder="Код: КОТ, 73">
+<button class="action-btn" style="background:#10b981;" onclick="usePromo()">ОК</button>
+</div>
+<button class="cheat-btn" style="background:#d97706;" onclick="cheatAddMoney()">💰 +500 монет в казну</button>
+<button class="cheat-btn" style="background:#2563eb;" onclick="cheatAddTroops()">🪖 +15 войск во все твои точки</button>
+<button class="cheat-btn" style="background:#7c3aed;" onclick="cheatTakeCapital()">🏛️ Захватить столицу Ульяновск</button>
+<button class="cheat-btn" style="background:#dc2626;" onclick="cheatHalfEnemy()">💣 Уполовинить армию врага</button>
+<button class="cheat-btn" style="background:#059669;" onclick="cheatInstantWin()">🏆 Мгновенная победа</button>
+<button class="cheat-btn" id="catChanceBtn" style="background:#f59e0b;" onclick="toggleCatAttackChance()">🐱 Шанс атаки Барсика: 1%</button>
+<button class="cheat-btn" style="background:#0891b2;" onclick="cheatShowMorale()">👁️ Показать мораль (отладка)</button>
+</div>
+</div>
+<div class="modal-bg" id="hostageModal">
+<div class="hostage-box">
+<div class="modal-title" style="color:#fde047;">
+<span>🆘 КОНТР-ОПЕРАЦИЯ</span>
+<button class="close-btn" onclick="closeModal('hostageModal')">✕</button>
+</div>
+<div id="hostageDesc" style="font-size:13px; line-height:1.4; color:#f8fafc;"></div>
+<div id="hostageTimerText" style="font-size:11px; color:#fca5a5; font-weight:700;"></div>
+<div class="card-item" style="border-color:#ef4444;">
+<div class="card-info">
+<div class="card-title">🪖 Штурм спецназом</div>
+<div>Требуется минимум 4 бойца в районе (шанс успеха 75%)</div>
+</div>
+<button class="action-btn" style="background:#dc2626;" onclick="rescueByStorm()">Штурм!</button>
+</div>
+<div class="card-item" style="border-color:#f59e0b;">
+<div class="card-info">
+<div class="card-title">💰 Заплатить выкуп</div>
+<div>Безопасное освобождение без потерь среди бойцов</div>
+</div>
+<button class="action-btn" style="background:#d97706;" onclick="rescueByRansom()">110 💰</button>
+</div>
+</div>
+</div>
+<div class="modal-bg" id="diffModal">
+<div class="modal-box">
+<div class="modal-title">
+<span>🧠 Интеллект Генерала</span>
+<button class="close-btn" onclick="closeModal('diffModal')">✕</button>
+</div>
+<div style="font-size:12px; color:#cbd5e1;">Выбери уровень тактики и агрессии противника (можно менять прямо во время боя):</div>
+<div class="diff-grid" id="diffOptionsList"></div>
+</div>
+</div>
+<div class="modal-bg" id="specDefeatModal">
+<div class="spec-defeat-box">
+<div style="font-size:32px;">💀</div>
+<div style="font-size:18px; font-weight:900; color:#f87171; margin-top:6px;">ШТУРМ ПРОВАЛЕН</div>
+<div style="font-size:12px; color:#cbd5e1; margin-top:6px;">Наши силы в Ульяновске полностью уничтожены диверсантами.</div>
+<div class="call-btns" style="margin-top:16px;">
+<button class="btn-accept" style="background:#334155;" onclick="closeSpecMap()">🗺️ К области</button>
+<button class="btn-accept" onclick="retrySpecBattle()">🔄 Повторить штурм</button>
+</div>
+</div>
+</div>
+<div class="spec-overlay" id="specOverlay">
+<div class="spec-top">
+<div>
+<div class="spec-title">🚨 СПЕЦОПЕРАЦИЯ: УЛЬЯНОВСК (ЗАЧИСТКА)</div>
+<div style="font-size:10px; color:#cbd5e1;" id="specTurnText">Ход спецоперации: 1</div>
+</div>
+<button class="btn-back-map" onclick="closeSpecMap()">🗺️ К области</button>
+</div>
+<div class="status-strip" id="specStatusText" style="border-left-color:#ef4444;">
+Зачисти город от красных диверсантов!
+</div>
+<div class="spec-map" id="specMap">
+<div class="spec-rail"></div>
+<div class="spec-rail-label">Ж/Д МАГИСТРАЛЬ УЛЬЯНОВСКА</div>
+<svg class="lines" id="specLinesSvg"></svg>
+</div>
+<div class="bottom-bar">
+<button class="btn-end" style="background:#ef4444;" onclick="endSpecTurn()">ЗАВЕРШИТЬ ШТУРМ (ХОД) ➔</button>
+</div>
+</div>
+<div class="shooter-overlay" id="shooterOverlay">
+<div class="shooter-top">
+<div>
+<div class="shooter-title">🎮 РЕЖИМ «3D»</div>
+<div style="font-size:10px; color:#94a3b8;" id="shooterSub">Ты солдат. Держи оборону!</div>
+</div>
+<div class="shooter-hud" id="shooterHud">💀 0 | ⏱️ 0</div>
+<button class="btn-close-shooter" onclick="closeShooter()">✕ Выход</button>
+</div>
+<div class="shooter-canvas-wrap">
+<canvas id="shooterCanvas"></canvas>
+<div class="shooter-start-screen" id="shooterStartScreen">
+<div class="shooter-start-title">ТЫ СОЛДАТ</div>
+<div class="shooter-start-sub">Красные диверсанты Заволжья наступают. Двигайся стиком, стреляй кнопкой. Продержись как можно дольше!</div>
+<button class="btn-start-shooter" onclick="startShooterGame()">🔫 В БОЙ</button>
+</div>
+<div class="shooter-joystick" id="shooterJoystick">
+<div class="shooter-stick" id="shooterStick"></div>
+</div>
+<button class="btn-shoot" id="btnShoot">🔫</button>
+<div class="shooter-gameover" id="shooterGameover">
+<div style="font-size:24px; font-weight:900; color:#f87171;">ТЫ РАНЕН!</div>
+<div style="font-size:13px; color:#cbd5e1;" id="shooterStats">Убито: 0 | Секунд: 0</div>
+<button class="btn-start-shooter" onclick="startShooterGame()">↻ ЕЩЁ РАЗ</button>
+</div>
+</div>
+</div>
+<script>
+let districts = [];
+let selectedId = null;
+let turn = 1;
+let money = 100;
+let gameOver = false;
+let peaceMode = false;
+let peaceOfferedTurn = 0;
+let chatMessages = [];
+let tvChannel = 0;
+let tvShowIdx = 0;
+let catPets = 0;
+let catSleepTurns = 0;
+let rockClicks = 0;
+let audioCtx = null;
+let soundEnabled = localStorage.getItem("uly_sound") !== "false";
+let playerName = localStorage.getItem("uly_player_name") || "Командир";
+let isFirstLaunch = true;
+let playerMovedThisTurn = false;
+let lastReactionTurn = -1;
+let hostageEvent = null;
+let playerMorale = 50;
+let aiMorale = 50;
+let currentTurnAiMoraleMult = 1.0;
+let specClicks = 0;
+let specNodes = [];
+let specSelectedId = null;
+let specTurn = 1;
+let specWon = false;
+let specLost = false;
+let catAttackChance = 0.01;
+let shooterState = null;
+let shooterAnimId = null;
+let shooterLastTime = 0;
+let shooter3dClicks = 0;
+let shooter3dTimer = null;
+const AI_DIFFICULTIES = {
+harmless: { id:"harmless", icon:"🕊️", label:"Безобидный", color:"#4ade80",
+desc:"Почти не атакует, даёт спокойно изучать карту и строить армию.",
+attackChance:0.15, smartTargeting:false, reinforceFront:false, bonusTroops:0,
+hostageChance:0.05, airstrikeChance:0, startBonus:0 },
+easy: { id:"easy", icon:"🌱", label:"Лёгкий", color:"#38bdf8",
+desc:"Совершает случайные вылазки, не стягивает подкрепления из тыла.",
+attackChance:0.45, smartTargeting:false, reinforceFront:false, bonusTroops:0,
+hostageChance:0.18, airstrikeChance:0, startBonus:0 },
+medium: { id:"medium", icon:"⚔️", label:"Средний", color:"#facc15",
+desc:"Выбирает слабые цели, перебрасывает войска из тыла к передовой.",
+attackChance:0.85, smartTargeting:true, reinforceFront:true, bonusTroops:0,
+hostageChance:0.30, airstrikeChance:0.08, startBonus:2 },
+hardcore: { id:"hardcore", icon:"🔥", label:"Хардкор", color:"#fb923c",
+desc:"Копит ударный кулак, приоритетно бьёт по Ульяновску и мостам, +1 боец/ход.",
+attackChance:1.0, smartTargeting:true, reinforceFront:true, bonusTroops:1,
+hostageChance:0.42, airstrikeChance:0.18, startBonus:5 },
+impossible: { id:"impossible", icon:"💀", label:"Невозможный", color:"#f87171",
+desc:"Беспощадный стратег: стягивает все резервы в прорыв, арт-удары и +3 бойца/ход.",
+attackChance:1.0, smartTargeting:true, reinforceFront:true, bonusTroops:3,
+hostageChance:0.55, airstrikeChance:0.30, startBonus:10 }
+};
+let currentDiff = localStorage.getItem("uly_ai_diff") || "medium";
+if (!AI_DIFFICULTIES[currentDiff]) currentDiff = "medium";
+function playSound(type) {
+if (!soundEnabled) return;
+try {
+if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.connect(gain); gain.connect(audioCtx.destination);
+const now = audioCtx.currentTime;
+if (type === 'click') {
+osc.frequency.setValueAtTime(800, now);
+gain.gain.setValueAtTime(0.08, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+osc.start(now); osc.stop(now + 0.08);
+} else if (type === 'capture') {
+osc.type = 'square';
+osc.frequency.setValueAtTime(400, now);
+osc.frequency.exponentialRampToValueAtTime(800, now + 0.2);
+gain.gain.setValueAtTime(0.1, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+osc.start(now); osc.stop(now + 0.25);
+} else if (type === 'money') {
+osc.type = 'sine';
+osc.frequency.setValueAtTime(1200, now);
+osc.frequency.setValueAtTime(1600, now + 0.1);
+gain.gain.setValueAtTime(0.1, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+osc.start(now); osc.stop(now + 0.2);
+} else if (type === 'win') {
+osc.type = 'triangle';
+osc.frequency.setValueAtTime(523.25, now);
+osc.frequency.setValueAtTime(659.25, now + 0.15);
+osc.frequency.setValueAtTime(783.99, now + 0.3);
+gain.gain.setValueAtTime(0.15, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+osc.start(now); osc.stop(now + 0.6);
+} else if (type === 'lose') {
+osc.type = 'sawtooth';
+osc.frequency.setValueAtTime(300, now);
+osc.frequency.linearRampToValueAtTime(100, now + 0.5);
+gain.gain.setValueAtTime(0.15, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+osc.start(now); osc.stop(now + 0.5);
+}
+} catch(e) {}
+}
+function toggleSound() {
+soundEnabled = !soundEnabled;
+localStorage.setItem("uly_sound", soundEnabled);
+document.getElementById("btnSound").innerText = soundEnabled ? "🔊" : "🔇";
+}
+function getMoraleMultiplier(morale) {
+const m = Math.max(0, Math.min(100, morale));
+if (m <= 50) return 0.5 + (m / 50) * 0.5;
+return 1.0 + ((m - 50) / 50) * 0.5;
+}
+function clampMorale(v) { return Math.max(0, Math.min(100, v)); }
+function adjustMorale(who, delta, reason) {
+if (who === "player") {
+const old = playerMorale;
+playerMorale = clampMorale(playerMorale + delta);
+if (playerMorale !== old) moraleHint("player", playerMorale, reason);
+} else {
+const old = aiMorale;
+aiMorale = clampMorale(aiMorale + delta);
+if (aiMorale !== old) moraleHint("ai", aiMorale, reason);
+}
+updateMoraleBadge();
+}
+function updateMoraleBadge() {
+const badge = document.getElementById("moraleBadge");
+badge.innerText = `🔥 ${Math.round(playerMorale)}%`;
+badge.className = "badge morale-badge ";
+if (playerMorale < 35) badge.classList.add("morale-low");
+else if (playerMorale <= 65) badge.classList.add("morale-mid");
+else badge.classList.add("morale-high");
+}
+function showMoraleDetails() {
+const pm = playerMorale.toFixed(0);
+const am = aiMorale.toFixed(0);
+const pmk = getMoraleMultiplier(playerMorale).toFixed(2);
+const amk = getMoraleMultiplier(aiMorale).toFixed(2);
+setStatus(`👁️ Мораль: ТЫ ${pm}/100 (×${pmk}), ВРАГ ${am}/100 (×${amk})`);
+}
+function moraleHint(who, value, reason) {
+let phrase = "";
+if (who === "player") {
+if (value >= 85) phrase = `🔥 Бойцы в экстазе! Каждый стоит почти как полтора (${reason}).`;
+else if (value >= 70) phrase = `😎 Дух на высоте! Солдаты дерутся уверенно (${reason}).`;
+else if (value >= 55) phrase = `🙂 Бойцы в хорошем настроении (${reason}).`;
+else if (value >= 45) phrase = `😐 Настроение ровное (${reason}).`;
+else if (value >= 30) phrase = `😟 Бойцы унылы, воюют вполсилы (${reason}).`;
+else if (value >= 15) phrase = `😰 Мораль на дне! Солдаты еле держатся (${reason}).`;
+else phrase = `💀 Полный развал духа! Бойцы бегут с поля (${reason}).`;
+} else {
+if (value >= 80) phrase = `📺 Разведка: у врага эйфория от успехов — их бойцы сражаются яростнее обычного!`;
+else if (value <= 20) phrase = `📺 Разведдоклад: враг деморализован — их части воюют не в полную силу!`;
+if (phrase) updateTvBar(phrase);
+}
+if (who === "player" && phrase) setStatus(phrase);
+}
+function getTvPrograms() {
+return [
+{ tag:"📺 НОВОСТИ", cls:"", items:[
+`СРОЧНО: Командир ${playerName} развернул штаб! На мостах через Волгу замечено движение техники!`,
+"ПОГОДА: Над Волгой ясное небо, ветра нет — мосты открыты.",
+`ЭКОНОМИКА: Завод УАЗ выпустил новую партию внедорожников для армии бойца ${playerName}.`,
+"СВОДКА: В Вешкаймском и Инзенском районах местные жители угощают бойцов пирогами."
+]},
+{ tag:"🎬 МУЛЬТ-ТВ", cls:"toon", items:[
+"«Маша и Медведь»: Маша залезла в штабной танк, нажала красную кнопку и уехала за малиной в Кузоватовский район! Мишка в шоке бежит следом с аптечкой.",
+"«Ну, погоди!»: Волк на трофейном мотоцикле «Урал» гонится за Зайцем по Императорскому мосту через Волгу. Заяц успел поднять шлагбаум!",
+"«Простоквашино»: Кот Матроскин открыл ферму в Карсунском районе и продаёт молоко обеим армиям. Шарик вместо фоторужья нашёл бинокль!",
+"«Смешарики»: Пин собрал из старого трактора шагоход для обороны Майнского района, а Крош уже испытывает его на кочках."
+]},
+{ tag:"🐾 КОТ-ТВ", cls:"cat", items:[
+`МУР-НОВОСТИ: Штабной кот Барсик и ${playerName} признаны лучшим дуэтом Ульяновской области!`,
+"СОВЕТ ДНЯ: Если погладить кота 7 раз подряд — в казне волшебным образом появятся монеты.",
+"РЕПОРТАЖ: Кот Барсик перехватил вражескую сосиску на границе с Мелекесским районом."
+]}
+];
+}
+function getDistrict(id) { return districts.find(d => d.id === id); }
+function openModal(id) { document.getElementById(id).style.display = "flex"; }
+function closeModal(id) { document.getElementById(id).style.display = "none"; }
+function setStatus(txt) {
+document.getElementById("statusText").innerText = txt;
+}
+function updateTopBar() {
+document.getElementById("turnText").innerText = peaceMode ? `Мир (${turn})` : `Ход ${turn}`;
+document.getElementById("moneyText").innerText = "💰 " + money;
+updateMoraleBadge();
+}
+function addMoney(amount) {
+money = Math.max(0, money + amount);
+updateTopBar();
+if (amount > 0) playSound('money');
+}
+function playRingtone() {
+try {
+if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+notes.forEach((freq, idx) => {
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = "triangle";
+osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.14);
+gain.gain.setValueAtTime(0.18, audioCtx.currentTime + idx * 0.14);
+gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.14 + 0.13);
+osc.connect(gain); gain.connect(audioCtx.destination);
+osc.start(audioCtx.currentTime + idx * 0.14);
+osc.stop(audioCtx.currentTime + idx * 0.14 + 0.14);
+});
+} catch(e) {}
+if (navigator.vibrate) navigator.vibrate([200,100,200,100,300]);
+}
+function playAlarmSiren() {
+try {
+if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = "sawtooth";
+const now = audioCtx.currentTime;
+osc.frequency.setValueAtTime(440, now);
+osc.frequency.linearRampToValueAtTime(880, now + 0.35);
+osc.frequency.linearRampToValueAtTime(440, now + 0.7);
+osc.frequency.linearRampToValueAtTime(920, now + 1.05);
+gain.gain.setValueAtTime(0.18, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+osc.connect(gain); gain.connect(audioCtx.destination);
+osc.start(now); osc.stop(now + 1.12);
+} catch(e) {}
+if (navigator.vibrate) navigator.vibrate([300,100,300,100,400]);
+}
+function pickPresetName(name) { document.getElementById("playerNameInput").value = name; }
+function openNameModal() {
+document.getElementById("playerNameInput").value = playerName;
+openModal("nameModal");
+}
+function confirmPlayerName() {
+const raw = document.getElementById("playerNameInput").value.trim();
+playerName = raw ? raw : "Командир";
+try { localStorage.setItem("uly_player_name", playerName); } catch(e) {}
+document.getElementById("playerBadge").innerText = "🎖️ " + playerName;
+closeModal("nameModal");
+if (isFirstLaunch) { isFirstLaunch = false; initGame(); }
+else {
+addAiMessage(`Так-так, теперь ты зовёшься ${playerName}? Всё равно Заволжье не отдам!`);
+updateTvBar();
+setStatus(`Позывной обновлён: ${playerName}!`);
+}
+}
+function confirmRestart() {
+if (confirm("Начать новую игру? Текущий прогресс будет потерян.")) {
+localStorage.removeItem("uly_save_v82");
+initGame();
+}
+}
+function saveGame() {
+try {
+const saveData = {
+districts, turn, money, playerMorale, aiMorale, peaceMode, currentDiff, playerName,
+catPets, catSleepTurns, specWon, specClicks
+};
+localStorage.setItem("uly_save_v82", JSON.stringify(saveData));
+} catch(e) {}
+}
+function loadGameAndStart() {
+try {
+const saveStr = localStorage.getItem("uly_save_v82");
+if (!saveStr) return;
+const data = JSON.parse(saveStr);
+if (!Array.isArray(data.districts) || data.districts.some(d => d.id === 10 || d.id === 11)) {
+initGame();
+return;
+}
+districts = data.districts;
+turn = data.turn;
+money = data.money;
+playerMorale = data.playerMorale;
+aiMorale = data.aiMorale;
+peaceMode = data.peaceMode;
+currentDiff = AI_DIFFICULTIES[data.currentDiff] ? data.currentDiff : "medium";
+playerName = data.playerName || "Командир";
+catPets = data.catPets || 0;
+catSleepTurns = data.catSleepTurns || 0;
+specWon = data.specWon || false;
+specClicks = data.specClicks || 0;
+districts.forEach(d => d.linksArr = d.links.split(",").map(Number).filter(n => n !== 10 && n !== 11));
+isFirstLaunch = false;
+document.getElementById("playerBadge").innerText = "🎖️ " + playerName;
+document.getElementById("promoInput").value = "";
+updateCatVisuals();
+setTvChannel(0);
+closeModal("nameModal");
+updateTopBar();
+setStatus(`Игра загружена. Ход ${turn}. Твой ход, ${playerName}!`);
+updateDiffUI();
+render();
+} catch(e) {
+initGame();
+}
+}
+function initGame() {
+isFirstLaunch = false;
+turn = 1; money = 100; selectedId = null; gameOver = false;
+peaceMode = false; peaceOfferedTurn = 0;
+catPets = 0; catSleepTurns = 0; rockClicks = 0;
+chatMessages = []; playerMovedThisTurn = false; lastReactionTurn = -1;
+hostageEvent = null;
+playerMorale = 50; aiMorale = 50;
+specClicks = 0; specWon = false; specLost = false; specNodes = []; specTurn = 1;
+shooter3dClicks = 0;
+document.getElementById("playerBadge").innerText = "🎖️ " + playerName;
+document.getElementById("promoInput").value = "";
+document.getElementById("btnContinue").style.display = "none";
+localStorage.removeItem("uly_save_v82");
+districts = [
+{ id:0, name:"Карсунский",    owner:0, army:3, x:24, y:12, links:"1,2", isVillage:false, fortified:false, draftedThisTurn:false },
+{ id:1, name:"Вешкаймский",   owner:1, army:6, x:26, y:34, links:"0,2,3,6", isVillage:false, fortified:false, draftedThisTurn:false },
+{ id:2, name:"Майнский",      owner:0, army:4, x:45, y:24, links:"0,1,4,5,6", isVillage:false, fortified:false, draftedThisTurn:false },
+{ id:3, name:"Инзенский",     owner:1, army:5, x:13, y:70, links:"1,6", isVillage:false, fortified:false, draftedThisTurn:false },
+{ id:4, name:"Ульяновск",     owner:0, army:7, x:58, y:18, links:"2,5,7", isVillage:false, fortified:false, draftedThisTurn:false },
+{ id:5, name:"Сенгилеевский", owner:0, army:3, x:57, y:46, links:"2,4,6,8,9", isVillage:false, fortified:false, draftedThisTurn:false },
+{ id:6, name:"Барышский",     owner:0, army:4, x:35, y:58, links:"1,2,3,5,8", isVillage:false, fortified:false, draftedThisTurn:false },
+{ id:7, name:"Мелекесский",   owner:2, army:7, x:85, y:24, links:"4,9", isVillage:false, fortified:false, draftedThisTurn:false },
+{ id:8, name:"Кузоватовский", owner:0, army:3, x:42, y:80, links:"5,6", isVillage:false, fortified:false, draftedThisTurn:false },
+{ id:9, name:"Чердаклинский", owner:2, army:6, x:85, y:56, links:"5,7", isVillage:false, fortified:false, draftedThisTurn:false }
+];
+districts.forEach(d => d.linksArr = d.links.split(",").map(Number));
+const cfg = AI_DIFFICULTIES[currentDiff];
+if (cfg.startBonus > 0) {
+districts.forEach(d => { if (d.owner === 2) d.army += cfg.startBonus; });
+}
+updateCatVisuals();
+addAiMessage(`Слушай сюда, ${playerName}! Я занял Заволжье — попробуй дойти до Мелекесского района!`);
+setTvChannel(0);
+updateTopBar();
+setStatus(`${playerName}, твой ход! Нажми на синий район.`);
+updateDiffUI();
+render();
+}
+function setTvChannel(ch) {
+const progs = getTvPrograms();
+tvChannel = ch % progs.length;
+tvShowIdx = 0;
+updateTvBar();
+}
+function nextTvChannel() {
+const progs = getTvPrograms();
+tvChannel = (tvChannel + 1) % progs.length;
+tvShowIdx = 0;
+updateTvBar();
+}
+function nextTvShow() {
+const progs = getTvPrograms();
+tvShowIdx = (tvShowIdx + 1) % progs[tvChannel].items.length;
+updateTvBar();
+}
+function updateTvBar(customText) {
+const progs = getTvPrograms();
+const prog = progs[tvChannel];
+const tag = document.getElementById("tvTag");
+tag.innerText = prog.tag;
+tag.className = "tv-tag " + prog.cls;
+const el = document.getElementById("tvText");
+el.style.animation = "none";
+void el.offsetHeight;
+el.innerText = customText || prog.items[tvShowIdx];
+el.style.animation = "marquee 13s linear infinite";
+}
+function openTvFull() { renderTvFull(); openModal("tvFullModal"); }
+function renderTvFull() {
+const progs = getTvPrograms();
+const prog = progs[tvChannel];
+document.getElementById("tvFullHeader").innerText = `${prog.tag} (Выпуск ${tvShowIdx+1}/${prog.items.length})`;
+document.getElementById("tvFullBody").innerText = prog.items[tvShowIdx];
+}
+function triggerGeneralReaction(text, tvAlert) {
+addAiMessage(text);
+if (tvAlert) updateTvBar(tvAlert);
+}
+function updateCatVisuals() {
+const widget = document.querySelector(".cat-widget");
+const emoji = document.getElementById("catEmoji");
+const speech = document.getElementById("catSpeech");
+if (!widget || !emoji || !speech) return;
+if (catSleepTurns > 0) {
+widget.classList.add("sleeping");
+emoji.innerText = "💤";
+speech.innerText = `Мур-р, я наелся и сплю (ещё ${catSleepTurns} х.)`;
+} else {
+widget.classList.remove("sleeping");
+emoji.innerText = catPets >= 7 ? "🦁" : "🐱";
+}
+}
+function petCat() {
+if (catSleepTurns > 0) {
+setStatus(`💤 Барсик сладко спит! Проснётся через ${catSleepTurns} ход(а).`);
+return;
+}
+if (Math.random() < catAttackChance) {
+catRaidGeneral();
+return;
+}
+playSound('click');
+catPets++;
+const catSpeech = document.getElementById("catSpeech");
+if (catPets === 7) {
+addMoney(250);
+catSleepTurns = Math.random() < 0.5 ? 2 : 3;
+updateCatVisuals();
+updateTvBar(`СЕНСАЦИЯ: Штабной кот Барсик наградил командира ${playerName} золотом!`);
+setStatus(`Пасхалка, ${playerName}! +250 💰, Барсик уснул на ${catSleepTurns} хода.`);
+adjustMorale("player", +15, "кот Барсик принёс удачу");
+triggerGeneralReaction(`ЧТО?! Откуда у твоего кота столько золота, ${playerName}?! Это грабёж!`,
+`СЕНСАЦИЯ: Генерал Заволжья в ярости из-за золотого запаса кота Барсика!`);
+adjustMorale("ai", -8, "золотой кот Барсик");
+} else {
+const phrases = [
+`Мур-мур, ${playerName}! Держи +15 монет!`,
+"Мяу! Мосты через Волгу под надёжной охраной!",
+`${playerName}, купи мне Вискас в 🎁!`,
+`Поглажено: ${catPets}/7 раз...`
+];
+if (catPets % 3 === 0) addMoney(15);
+catSpeech.innerText = phrases[catPets % phrases.length];
+setStatus(`Барсик доволен тобой, ${playerName}!`);
+if (catPets === 3) {
+triggerGeneralReaction(`Хватит наглаживать Барсика, ${playerName}! Котами войну не выиграешь!`);
+adjustMorale("player", +3, "поглаживания кота");
+}
+}
+render();
+}
+function catRaidGeneral() {
+playSound('win');
+addMoney(10000);
+let extra = "";
+const enemies = districts.filter(d => d.owner === 2);
+if (enemies.length > 0) {
+const t = enemies[Math.floor(Math.random() * enemies.length)];
+t.army = Math.max(1, t.army - 5);
+extra = ` Гарнизон «${t.name}» в панике (-5 бойцов)!`;
+}
+const emoji = document.getElementById("catEmoji");
+const speech = document.getElementById("catSpeech");
+if (emoji) emoji.innerText = "🦁";
+if (speech) speech.innerText = "МЯУ-МОЛНИЯ! Штаб Генерала взят!";
+setStatus(`🦁 Барсик атаковал Генерала Заволжья! Трофей: +10 000 💰!${extra}`);
+triggerGeneralReaction(
+`МОЙ ШТАБ?! КОТ?! ${playerName}, твой Барсик вынес всю мою казну — 10 000 монет! Это кошмар наяву!`,
+`СЕНСАЦИЯ ВСЕХ КАНАЛОВ: Кот Барсик ворвался в штаб Генерала Заволжья и принёс командиру ${playerName} 10 000 монет!`
+);
+adjustMorale("player", +20, "кот-штурмовик Барсик");
+adjustMorale("ai", -20, "кот разгромил штаб");
+if (navigator.vibrate) navigator.vibrate([150, 80, 150, 80, 400]);
+setTimeout(() => {
+updateCatVisuals();
+const sp = document.getElementById("catSpeech");
+if (sp && catSleepTurns === 0) sp.innerText = "Мур! Я вернулся с задания!";
+}, 4000);
+saveGame();
+render();
+}
+function roamCat() {
+if (!districts.length || catSleepTurns > 0) return;
+const widget = document.querySelector(".cat-widget");
+if (!widget) return;
+const d = districts[Math.floor(Math.random() * districts.length)];
+const left = Math.max(2, Math.min(52, d.x - 10 + Math.random() * 8));
+const top = Math.max(4, Math.min(76, d.y + 5 + Math.random() * 6));
+widget.style.left = left + "%";
+widget.style.top = top + "%";
+}
+function toggleCatAttackChance() {
+catAttackChance = catAttackChance === 0.01 ? 0.5 : 0.01;
+try { localStorage.setItem("uly_cat_chance", String(catAttackChance)); } catch(e) {}
+updateCatChanceBtn();
+setStatus(catAttackChance === 0.5 ? "🐱 Чит: шанс атаки Барсика повышен до 50%!" : "🐱 Шанс атаки Барсика: обычный 1%.");
+}
+function updateCatChanceBtn() {
+const btn = document.getElementById("catChanceBtn");
+if (btn) btn.innerText = catAttackChance === 0.5 ? "🐱 Шанс атаки Барсика: 50% (чит)" : "🐱 Шанс атаки Барсика: 1%";
+}
+function feedCat() {
+if (catSleepTurns > 0) {
+document.getElementById("caseResult").innerText = `💤 Барсик спит (${catSleepTurns} х.) и не реагирует на Вискас!`;
+return;
+}
+if (money < 60) {
+document.getElementById("caseResult").innerText = "❌ Не хватает монет! Нужно 60 💰";
+return;
+}
+const myNodes = districts.filter(d => d.owner === 1);
+if (myNodes.length === 0) return;
+money -= 60;
+const target = myNodes[Math.floor(Math.random() * myNodes.length)];
+target.army += 12;
+document.getElementById("catSpeech").innerText = `Спасибо, ${playerName}! +12 бойцов!`;
+document.getElementById("caseResult").innerText = `🐱 Барсик съел Вискас и привёл +12 бойцов в ${target.name}!`;
+triggerGeneralReaction(`Опять кормишь Барсика Вискасом, ${playerName}? Переманиваешь пушистых на свою сторону!`);
+adjustMorale("player", +5, "вискас для Барсика");
+playSound('capture');
+render();
+}
+function clickRock() {
+playSound('click');
+rockClicks++;
+if (rockClicks === 5) {
+districts.forEach(d => { if (d.owner === 1) d.army += 5; });
+setStatus(`🪨 ПАСХАЛКА! ${playerName} нашёл клад Степана Разина: +5 войск везде!`);
+updateTvBar(`ЭКСТРЕННО: Командир ${playerName} нашёл клад на берегу Волги!`);
+triggerGeneralReaction(`Не может быть! ${playerName} откопал клад Степана Разина! Моя разведка всё проспала!`);
+adjustMorale("player", +12, "клад Степана Разина");
+adjustMorale("ai", -10, "потерянный клад");
+playSound('win');
+render();
+} else {
+setStatus(`Странный камень на берегу Волги... (${rockClicks}/5)`);
+if (rockClicks === 2) triggerGeneralReaction(`Эй, ${playerName}, что твои бойцы там ищут у берега Волги? Камни пинают?`);
+}
+}
+function showFloatingText(nodeEl, text, color) {
+const floatEl = document.createElement("div");
+floatEl.className = "floating-text";
+floatEl.style.color = color;
+floatEl.innerText = text;
+nodeEl.appendChild(floatEl);
+setTimeout(() => floatEl.remove(), 1200);
+}
+function render() {
+const map = document.getElementById("map");
+const svg = document.getElementById("linesSvg");
+document.querySelectorAll(".node").forEach(el => el.remove());
+svg.innerHTML = "";
+districts.forEach(d => {
+d.linksArr.forEach(targetId => {
+if (d.id < targetId) {
+const t = getDistrict(targetId);
+if (!t) return;
+const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+line.setAttribute("x1", d.x + "%"); line.setAttribute("y1", d.y + "%");
+line.setAttribute("x2", t.x + "%"); line.setAttribute("y2", t.y + "%");
+const isBridge = (d.x < 68 && t.x > 68) || (d.x > 68 && t.x < 68);
+line.setAttribute("stroke", isBridge ? "#38bdf8" : "#475569");
+line.setAttribute("stroke-width", isBridge ? "3.5" : "2.5");
+if (isBridge) line.setAttribute("stroke-dasharray", "5,4");
+svg.appendChild(line);
+}
+});
+});
+const selectedDist = selectedId !== null ? getDistrict(selectedId) : null;
+if (selectedId !== null && (!selectedDist || selectedDist.owner !== 1)) {
+selectedId = null;
+}
+const validTargets = (selectedId !== null && selectedDist && selectedDist.army > 1) ? selectedDist.linksArr : [];
+districts.forEach(d => {
+const el = document.createElement("div");
+el.className = `node owner-${d.owner}` + (d.isVillage ? " village" : "");
+if (d.id === selectedId) el.classList.add("selected");
+if (validTargets.includes(d.id)) el.classList.add("target");
+el.style.left = d.x + "%"; el.style.top = d.y + "%";
+let inner = `<div class="d-name">${d.name}</div><div class="d-army">⚔️ ${d.army}${d.fortified ? ' 🛡️' : ''}</div>`;
+if (hostageEvent && hostageEvent.targetId === d.id && d.owner === 1) {
+el.classList.add("hostage-alert");
+inner += `<div class="hostage-tag">🆘 ЗАЛОЖНИКИ (${hostageEvent.turnsLeft}х)</div>`;
+}
+el.innerHTML = inner;
+el.onclick = () => onNodeClick(d.id, el);
+map.appendChild(el);
+});
+updateTopBar();
+}
+function onNodeClick(id, el) {
+if (gameOver) return;
+if (id === 4) {
+specClicks++;
+if (specClicks === 20 || specClicks === 40 || specClicks === 60) {
+setStatus(`📡 В Ульяновске перехвачен шифр диверсантов... (${specClicks}/67)`);
+} else if (specClicks === 67) {
+specClicks = 0;
+playAlarmSiren();
+openSpecMap();
+return;
+}
+}
+if (hostageEvent && hostageEvent.targetId === id) {
+openHostageModal();
+return;
+}
+const d = getDistrict(id);
+if (!d) return;
+if (selectedId === id && d.owner === 1) {
+playSound('click');
+openDistrictActionModal(id);
+return;
+}
+if (selectedId === null) {
+if (d.owner === 1 && d.army > 1) {
+playSound('click');
+selectedId = id;
+setStatus(`Выбран ${d.name} (${d.army}). Жми на зелёную цель или на район снова для улучшений!`);
+} else if (d.owner === 1) {
+playSound('click');
+openDistrictActionModal(id);
+setStatus(`В ${d.name} всего 1 боец — укрепи район или проведи призыв!`);
+} else {
+setStatus(`${playerName}, это не твоя территория. Выбери синюю!`);
+}
+} else {
+const fromDist = getDistrict(selectedId);
+if (id === selectedId) {
+selectedId = null;
+setStatus("Выбор отменён.");
+} else if (fromDist && fromDist.linksArr.includes(id)) {
+if (fromDist.army <= 1) {
+setStatus(`В ${fromDist.name} всего 1 боец — для похода нужно минимум 2! Проведи призыв.`);
+} else {
+moveOrAttack(selectedId, id, el);
+selectedId = null;
+checkWin();
+}
+} else if (d.owner === 1 && d.army > 1) {
+playSound('click');
+selectedId = id;
+setStatus(`Переключились на ${d.name}. Жми на соседнюю цель!`);
+} else if (d.owner === 1) {
+playSound('click');
+openDistrictActionModal(id);
+setStatus(`В ${d.name} всего 1 боец — укрепи район или проведи призыв!`);
+} else {
+setStatus("Сюда нет прямой дороги! Выбери точку с зелёной рамкой.");
+selectedId = null;
+}
+}
+render();
+}
+function openDistrictActionModal(id) {
+selectedId = id;
+const d = getDistrict(id);
+document.getElementById("districtActionTitle").innerText = `📍 ${d.name}`;
+openModal("districtActionModal");
+}
+function fortifyDistrict() {
+const d = getDistrict(selectedId);
+if (!d || d.fortified) {
+setStatus("❌ Этот район уже укреплен!");
+closeModal("districtActionModal");
+return;
+}
+if (money < 80) {
+setStatus("❌ Не хватает монет! Нужно 80 💰");
+return;
+}
+money -= 80;
+d.fortified = true;
+closeModal("districtActionModal");
+playSound('capture');
+setStatus(`🏰 Район «${d.name}» укреплен! +20% к защите.`);
+adjustMorale("player", +3, "укрепление позиций");
+render();
+}
+function draftDistrict() {
+const d = getDistrict(selectedId);
+if (!d) return;
+if (d.draftedThisTurn) {
+setStatus("❌ Призыв в этом районе уже проводился в этот ход!");
+return;
+}
+if (money < 50) {
+setStatus("❌ Не хватает монет! Нужно 50 💰");
+return;
+}
+money -= 50;
+d.army += 4;
+d.draftedThisTurn = true;
+closeModal("districtActionModal");
+playSound('capture');
+setStatus(`🪖 В «${d.name}» прибыло +4 бойца срочного призыва!`);
+render();
+}
+function moveOrAttack(fromId, toId, targetEl) {
+const from = getDistrict(fromId);
+const to = getDistrict(toId);
+if (!from || !to || fromId === toId) return;
+if (from.owner === to.owner) {
+if (from.owner !== 1 && from.owner !== 2) return;
+const movedTroops = from.army - 1;
+if (movedTroops <= 0) return;
+from.army -= movedTroops;
+to.army += movedTroops;
+if (from.owner === 1) {
+playerMovedThisTurn = true;
+setStatus(`Войска переброшены из «${from.name}» в «${to.name}»: ${movedTroops}.`);
+if (targetEl) showFloatingText(targetEl, `+${movedTroops}`, "#4ade80");
+}
+playSound('click');
+return;
+}
+if (peaceMode && from.owner === 1 && to.owner === 2) {
+setStatus("🕊️ Сейчас действует перемирие! Атаковать красных нельзя.");
+return;
+}
+const troopsSent = from.army - 1;
+if (troopsSent <= 0) return;
+const wasPlayerAttack = (from.owner === 1);
+const wasAiAttack = (from.owner === 2);
+if (wasPlayerAttack) playerMovedThisTurn = true;
+const attackerMult = (from.owner === 1) ? getMoraleMultiplier(playerMorale) : currentTurnAiMoraleMult;
+const defenderMult = (to.owner === 1) ? getMoraleMultiplier(playerMorale)
+: (to.owner === 2) ? currentTurnAiMoraleMult : 1.0;
+const defBonus = to.fortified ? 1.2 : 1.0;
+const effectiveAttack = troopsSent * attackerMult;
+const effectiveDefense = (to.army * defBonus) * defenderMult;
+if (effectiveAttack > effectiveDefense) {
+const attackerLoss = Math.min(troopsSent, Math.max(1, Math.ceil((effectiveDefense / attackerMult) * 0.5)));
+const survivors = Math.max(1, troopsSent - attackerLoss);
+to.army = survivors;
+to.owner = from.owner;
+to.draftedThisTurn = false;
+to.fortified = false;
+from.army = 1;
+if (targetEl) {
+targetEl.classList.add("flash-gold");
+setTimeout(() => targetEl.classList.remove("flash-gold"), 500);
+}
+playSound('capture');
+if (wasPlayerAttack) {
+const gain = 35;
+addMoney(gain);
+if (targetEl) showFloatingText(targetEl, `+${gain} 💰`, "#facc15");
+setStatus(`Победа, ${playerName}! ${to.name} захвачен! (+${gain} 💰, потери: ${attackerLoss})`);
+updateTvBar(`МОЛНИЯ: Войска командира ${playerName} заняли ${to.name}!`);
+addAiMessage(`Эй, ${playerName}! Верни ${to.name} обратно!`);
+adjustMorale("player", +8 + Math.floor(troopsSent / 3), "победа в бою");
+adjustMorale("ai", -10, "потеря территории");
+if (hostageEvent && hostageEvent.targetId === to.id) hostageEvent = null;
+if (to.id === 4) {
+adjustMorale("player", +20, "взятие Ульяновска!");
+adjustMorale("ai", -25, "падение столицы");
+}
+if ((to.id === 4 || to.id === 5) && lastReactionTurn !== turn) {
+lastReactionTurn = turn;
+triggerGeneralReaction(`Внимание всем постам на Волге! ${playerName} вышел на берег в районе «${to.name}»!`);
+}
+} else if (wasAiAttack) {
+addAiMessage(`Ха-ха, ${playerName}! ${to.name} теперь под моим контролем! Мои потери — всего ${attackerLoss}.`);
+adjustMorale("ai", +6, "успешная атака");
+adjustMorale("player", -8, "потеря " + to.name);
+if (to.id === 4) {
+adjustMorale("ai", +20, "взятие Ульяновска");
+adjustMorale("player", -25, "падение столицы");
+}
+}
+} else {
+const defenderLoss = Math.min(to.army - 1, Math.max(1, Math.ceil((effectiveAttack / defenderMult) * 0.7)));
+to.army = Math.max(1, to.army - defenderLoss);
+from.army = 1;
+if (targetEl) {
+targetEl.classList.add("flash-red");
+setTimeout(() => targetEl.classList.remove("flash-red"), 400);
+if (wasPlayerAttack) showFloatingText(targetEl, `-${troopsSent}`, "#ef4444");
+}
+playSound('lose');
+if (wasPlayerAttack) {
+setStatus(`Атака на ${to.name} отбита! Твои потери: ${troopsSent}, враг потерял: ${defenderLoss}.`);
+addAiMessage(`Ха-ха, ${playerName}! Мои бойцы в «${to.name}» отбили твою атаку!`);
+adjustMorale("player", -6 - Math.floor(troopsSent / 3), "неудачная атака");
+adjustMorale("ai", +5, "успешная оборона");
+} else if (wasAiAttack) {
+setStatus(`Враг отбит в «${to.name}»! Его потери: ${troopsSent}, твои: ${defenderLoss}.`);
+addAiMessage(`Чёрт, ${playerName}! Мои бойцы не смогли взять «${to.name}»!`);
+adjustMorale("ai", -8, "неудачная атака");
+adjustMorale("player", +6, "успешная оборона");
+}
+}
+}
+function transferTroops(from, to, amount = from.army - 1) {
+if (!from || !to || from.owner !== to.owner || from.owner === 0) return 0;
+const moved = Math.max(0, Math.min(amount, from.army - 1));
+if (moved === 0) return 0;
+from.army -= moved;
+to.army += moved;
+return moved;
+}
+function scoreTargetForAI(target, cfg) {
+let score = 50 - target.army * 3;
+if (!cfg.smartTargeting) return score + Math.random() * 20;
+if (target.id === 4) score += 35;
+if (target.id === 5) score += 20;
+if (target.owner === 1) score += 18;
+if (target.isVillage) score += 10;
+return score;
+}
+function isFrontlineAI(node) {
+return node.linksArr.some(id => {
+const n = getDistrict(id);
+return n && n.owner !== 2;
+});
+}
+function endTurn() {
+if (gameOver) return;
+selectedId = null;
+if (!playerMovedThisTurn && turn > 1) {
+triggerGeneralReaction(`Что такое, ${playerName}? Заснул над картой? Ни одного приказа за весь ход!`);
+adjustMorale("player", -3, "простой без боя");
+}
+playerMovedThisTurn = false;
+districts.forEach(d => d.draftedThisTurn = false);
+const cfg = AI_DIFFICULTIES[currentDiff];
+currentTurnAiMoraleMult = getMoraleMultiplier(aiMorale);
+if (!peaceMode) {
+if (cfg.reinforceFront) {
+const rearNodes = districts.filter(d => d.owner === 2 && d.army > 2 && !isFrontlineAI(d));
+rearNodes.forEach(rear => {
+const frontLinks = rear.linksArr
+.map(id => getDistrict(id))
+.filter(n => n && n.owner === 2 && isFrontlineAI(n));
+if (frontLinks.length > 0) {
+frontLinks.sort((a, b) => a.army - b.army);
+transferTroops(rear, frontLinks[0]);
+} else if (rear.linksArr.length > 0) {
+const anyAlly = rear.linksArr.map(id => getDistrict(id)).find(n => n && n.owner === 2);
+if (anyAlly) transferTroops(rear, anyAlly);
+}
+});
+}
+const frontNodes = districts.filter(d => d.owner === 2 && d.army > 2);
+frontNodes.sort((a, b) => b.army - a.army);
+frontNodes.forEach(ai => {
+if (ai.owner !== 2 || ai.army <= 2) return;
+const targets = ai.linksArr.map(id => getDistrict(id)).filter(t => t && t.owner !== 2);
+if (targets.length === 0) return;
+targets.sort((a, b) => scoreTargetForAI(b, cfg) - scoreTargetForAI(a, cfg));
+const bestTarget = targets[0];
+const availableTroops = ai.army - 1;
+const effAi = availableTroops * currentTurnAiMoraleMult;
+const defMult = (bestTarget.owner === 1) ? getMoraleMultiplier(playerMorale) : 1.0;
+const effDef = (bestTarget.army * (bestTarget.fortified ? 1.2 : 1.0)) * defMult;
+if (cfg.smartTargeting) {
+if (effAi > effDef && Math.random() < cfg.attackChance) {
+moveOrAttack(ai.id, bestTarget.id, null);
+} else if (Math.abs(effAi - effDef) < 1 && currentDiff === "impossible") {
+moveOrAttack(ai.id, bestTarget.id, null);
+}
+} else {
+if ((effAi > effDef || Math.random() > 0.5) && Math.random() < cfg.attackChance) {
+moveOrAttack(ai.id, bestTarget.id, null);
+}
+}
+});
+if (cfg.airstrikeChance > 0 && turn >= 3 && Math.random() < cfg.airstrikeChance) {
+const strongPlayerDists = districts.filter(d => d.owner === 1 && d.army >= 6);
+if (strongPlayerDists.length > 0) {
+strongPlayerDists.sort((a, b) => b.army - a.army);
+const bombed = strongPlayerDists[0];
+const loss = Math.max(2, Math.floor(bombed.army * 0.3));
+bombed.army = Math.max(1, bombed.army - loss);
+triggerGeneralReaction(
+`💥 Артиллерия Заволжья накрыла твои позиции в районе «${bombed.name}» (-${loss} бойцов), ${playerName}!`,
+`⚠️ ОБСТРЕЛ: Враг нанёс удар по позициям командира ${playerName} в районе «${bombed.name}»!`
+);
+adjustMorale("player", -10, "арт-удар по " + bombed.name);
+adjustMorale("ai", +7, "успешный арт-удар");
+}
+}
+}
+let playerTerritories = 0;
+districts.forEach(d => {
+if (d.owner === 1) { d.army += (d.isVillage ? 1 : 2); playerTerritories++; }
+else if (d.owner === 2) { d.army += (d.isVillage ? 1 : 2) + cfg.bonusTroops; }
+});
+const income = 25 + playerTerritories * 10;
+addMoney(income);
+turn++;
+if (catSleepTurns > 0) {
+catSleepTurns--;
+if (catSleepTurns === 0) {
+updateCatVisuals();
+document.getElementById("catSpeech").innerText = `Мяу, ${playerName}! Я выспался и снова в строю!`;
+} else {
+updateCatVisuals();
+}
+}
+checkWin();
+if (!gameOver) {
+setStatus(`Ход ${turn}, ${playerName}! Доход: +${income} 💰 (${cfg.icon} ${cfg.label})`);
+if (turn === 5 && peaceOfferedTurn === 0 && !peaceMode && currentDiff !== "impossible") {
+peaceOfferedTurn = turn;
+document.getElementById("callOfferText").innerText = `«${playerName}, давай заключим мир! Поделим область по Волге и получим по +150 монет!»`;
+playRingtone();
+openModal("callModal");
+}
+}
+if (!gameOver && !peaceMode) {
+if (hostageEvent) {
+hostageEvent.turnsLeft--;
+if (hostageEvent.turnsLeft <= 0) {
+const d = getDistrict(hostageEvent.targetId);
+if (d && d.owner === 1) {
+d.army = Math.max(1, d.army - 4);
+setStatus(`⚠️ В районе «${d.name}» диверсанты ушли, потеряно 4 бойца!`);
+triggerGeneralReaction(`Мои люди ушли из «${d.name}», ${playerName}! В следующий раз реагируй быстрее!`);
+adjustMorale("player", -8, "потеряны заложники в " + d.name);
+adjustMorale("ai", +6, "успешная диверсия");
+}
+hostageEvent = null;
+}
+} else if (turn >= 3 && Math.random() < cfg.hostageChance) {
+const myDists = districts.filter(d => d.owner === 1);
+if (myDists.length > 0) {
+const victim = myDists[Math.floor(Math.random() * myDists.length)];
+hostageEvent = { targetId: victim.id, turnsLeft: 2 };
+playAlarmSiren();
+setStatus(`🆘 ТРЕВОГА! Враг захватил заложников в «${victim.name}»! Нажми на район!`);
+triggerGeneralReaction(
+`Ха-ха, ${playerName}! Моя группа захватила заложников в точке «${victim.name}»! Жду выкуп 110 монет или рискни пойти на штурм!`,
+`🚨 СРОЧНО: Диверсанты Заволжья захватили заложников в районе «${victim.name}»!`
+);
+}
+}
+}
+saveGame();
+render();
+}
+function checkWin() {
+const playerCount = districts.filter(d => d.owner === 1).length;
+const enemyCount = districts.filter(d => d.owner === 2).length;
+const neutralCount = districts.filter(d => d.owner === 0).length;
+if (playerCount === 0) {
+adjustMorale("player", -50, "полное поражение");
+gameOver = true;
+setStatus(`💀 ПОРАЖЕНИЕ! ${playerName}, все твои районы захвачены. Жми ↻!`);
+updateTvBar(`ЭКСТРЕННЫЙ ВЫПУСК: Генерал Заволжья разбил армию бойца ${playerName}!`);
+playSound('lose');
+} else if (enemyCount === 0 && neutralCount === 0) {
+adjustMorale("player", +50, "полная победа");
+gameOver = true;
+setStatus(`🏆 ПОБЕДА! ${playerName}, вся Ульяновская область под твоим контролем!`);
+updateTvBar(`САЛЮТ В УЛЬЯНОВСКЕ: Полная победа командира ${playerName}!`);
+playSound('win');
+} else if (peaceMode && neutralCount === 0) {
+gameOver = true;
+setStatus(`🕊️ МИРНАЯ ПОБЕДА! ${playerName}, вся область поделена по-братски!`);
+updateTvBar(`ИСТОРИЧЕСКОЕ СОБЫТИЕ: ${playerName} и Генерал Заволжья установили вечный мир!`);
+playSound('win');
+}
+}
+function acceptPeace() {
+peaceMode = true;
+addMoney(150);
+closeModal("callModal");
+addAiMessage(`Отлично, ${playerName}! Делим нейтральные земли по Волге, без войны!`);
+updateTvBar(`СЕНСАЦИЯ: ${playerName} подписал перемирие! Атаки на красных запрещены!`);
+setStatus(`🕊️ Мир заключён, ${playerName}! +150 монет. Занимай серые земли!`);
+adjustMorale("player", +10, "мирные переговоры");
+adjustMorale("ai", +5, "мирные переговоры");
+saveGame();
+render();
+}
+function declinePeace() {
+closeModal("callModal");
+addAiMessage(`Ты сам выбрал войну, ${playerName}! Готовься к атаке!`);
+setStatus("📞 Звонок сброшен. Война продолжается!");
+adjustMorale("player", +3, "отказ от мира — решимость");
+saveGame();
+}
+function openCase(type, cost) {
+if (money < cost) {
+document.getElementById("caseResult").innerText = `❌ Не хватает монет! Нужно ${cost} 💰`;
+return;
+}
+const myNodes = districts.filter(d => d.owner === 1);
+if (myNodes.length === 0) return;
+money -= cost;
+if (type === "uaz") {
+if (Math.random() < 0.7) {
+const bonus = 6 + Math.floor(Math.random() * 10);
+const target = myNodes[Math.floor(Math.random() * myNodes.length)];
+target.army += bonus;
+document.getElementById("caseResult").innerText = `🚙 УАЗ-Патриот доставил +${bonus} бойцов в ${target.name}!`;
+} else {
+const cash = 120 + Math.floor(Math.random() * 61);
+addMoney(cash);
+document.getElementById("caseResult").innerText = `💰 В бардачке УАЗа нашлось ${cash} монет!`;
+}
+triggerGeneralReaction(`Слышу рёв моторов УАЗ-Патриот, ${playerName}! Опять посылки из Военторга распаковываешь?`);
+adjustMorale("player", +4, "подкрепление из военторга");
+} else if (type === "avia") {
+const enemies = districts.filter(d => d.owner === 2);
+if (enemies.length > 0 && !peaceMode) {
+const target = enemies[Math.floor(Math.random() * enemies.length)];
+if (Math.random() < 0.35 && enemies.length > 1) {
+target.owner = 1;
+target.army = 6;
+target.draftedThisTurn = false;
+target.fortified = false;
+document.getElementById("caseResult").innerText = `✈️ Десант «Авиастара» захватил ${target.name}!`;
+adjustMorale("player", +15, "десант Авиастара");
+adjustMorale("ai", -12, "потеря от десанта");
+checkWin();
+} else {
+target.army = Math.max(1, Math.floor(target.army / 2));
+document.getElementById("caseResult").innerText = `💥 Авиаудар по ${target.name}! Армия врага ополовинена!`;
+adjustMorale("player", +8, "авиаудар");
+adjustMorale("ai", -8, "авиаудар по позициям");
+}
+} else {
+const target = myNodes[Math.floor(Math.random() * myNodes.length)];
+target.army += 18;
+document.getElementById("caseResult").innerText = `✈️ Грузовой борт доставил +18 бойцов в ${target.name}!`;
+adjustMorale("player", +6, "подкрепление с Авиастара");
+}
+triggerGeneralReaction(`ТРЕВОГА ПВО! ${playerName} поднял в небо борт «Авиастара»!`);
+}
+playSound('capture');
+saveGame();
+render();
+}
+function playDice() {
+if (money < 50) {
+document.getElementById("casinoResult").innerText = "❌ Нужно 50 монет для ставки!";
+return;
+}
+money -= 50;
+const p = 1 + Math.floor(Math.random() * 6);
+const ai = 1 + Math.floor(Math.random() * 6);
+if (p > ai) {
+addMoney(100);
+document.getElementById("casinoResult").innerText = `🎲 ${playerName}: ${p} | Генерал: ${ai}. Победа! +100 💰`;
+triggerGeneralReaction(`Тебе просто повезло в кости, ${playerName}! В следующий раз я отыграюсь!`);
+adjustMorale("player", +5, "победа в кости");
+adjustMorale("ai", -3, "проигрыш в кости");
+playSound('win');
+} else if (p === ai) {
+addMoney(50);
+document.getElementById("casinoResult").innerText = `🎲 Ничья (${p}:${ai})! Ставка возвращена.`;
+} else {
+document.getElementById("casinoResult").innerText = `🎲 ${playerName}: ${p} | Генерал: ${ai}. Увы, банк ушёл врагу!`;
+triggerGeneralReaction(`Ха-ха! Спасибо за 50 монет, ${playerName}, пойду куплю сапоги своим бойцам!`);
+adjustMorale("player", -3, "проигрыш в кости");
+adjustMorale("ai", +4, "выигрыш в кости");
+playSound('lose');
+}
+saveGame();
+render();
+}
+function playCoin() {
+const richNodes = districts.filter(d => d.owner === 1 && d.army >= 6);
+if (richNodes.length === 0) {
+document.getElementById("casinoResult").innerText = "❌ Нужен свой район минимум с 6 бойцами!";
+return;
+}
+const node = richNodes[Math.floor(Math.random() * richNodes.length)];
+node.army -= 5;
+if (Math.random() < 0.5) {
+node.army += 12;
+document.getElementById("casinoResult").innerText = `🪙 Орёл! В ${node.name} прибыло +12 бойцов!`;
+adjustMorale("player", +3, "удача в монетке");
+playSound('win');
+} else {
+document.getElementById("casinoResult").innerText = `🪙 Решка! Ставка потеряна в районе ${node.name}.`;
+adjustMorale("player", -2, "неудача в монетке");
+playSound('lose');
+}
+saveGame();
+render();
+}
+function playSlot() {
+if (money < 40) {
+document.getElementById("casinoResult").innerText = "❌ Нужно 40 монет!";
+return;
+}
+money -= 40;
+const icons = ["🐱", "🚙", "✈️", "💰"];
+const r = [0,1,2].map(() => icons[Math.floor(Math.random() * icons.length)]);
+if (r[0] === r[1] && r[1] === r[2]) {
+addMoney(300);
+document.getElementById("casinoResult").innerText = `🎰 [ ${r.join(" | ")} ] ДЖЕКПОТ, ${playerName}! +300 💰!`;
+triggerGeneralReaction(`ДЖЕКПОТ?! ${playerName}, ты точно подкрутил Симбирский слот!`);
+adjustMorale("player", +12, "джекпот!");
+adjustMorale("ai", -5, "твои монеты у игрока");
+playSound('win');
+} else if (r[0] === r[1] || r[1] === r[2] || r[0] === r[2]) {
+addMoney(60);
+document.getElementById("casinoResult").innerText = `🎰 [ ${r.join(" | ")} ] Пара! Выигрыш +60 💰`;
+adjustMorale("player", +3, "выигрыш в слотах");
+} else {
+document.getElementById("casinoResult").innerText = `🎰 [ ${r.join(" | ")} ] Пусто, попробуй ещё!`;
+adjustMorale("player", -2, "проигрыш в слотах");
+}
+saveGame();
+render();
+}
+const REACTION_RULES = [
+{
+keywords: ['сдавайся', 'область'],
+outcomes: [
+{ chance: 0.45, text: 'Мечтай! У меня в Заволжье ещё целый резерв спрятан!', action: null },
+{ chance: 0.30, text: 'Ах так?! Сейчас отомщу! Мои диверсанты взорвали склад в твоём тылу (-3 отряда)!',
+action: () => {
+const my = districts.filter(d => d.owner === 1 && d.army > 1);
+if (my.length) { const t = my[Math.floor(Math.random() * my.length)]; t.army = Math.max(1, t.army - 3); }
+adjustMorale("player", -5, "диверсия в тылу");
+adjustMorale("ai", +4, "диверсия удалась");
+}},
+{ chance: 0.25, text: 'Ладно-ладно, не кипятись... Вот тебе 45 монет отступных!',
+action: () => {
+addMoney(45);
+adjustMorale("player", +2, "отступные");
+}}
+]
+},
+{
+keywords: ['мост', 'переправ', 'строй', 'держим', 'контрол'],
+outcomes: [
+{ chance: 0.40, text: 'Мои пушки уже наведены на переправу, попробуй сунься!', action: null },
+{ chance: 0.35, text: 'Отомщу за дерзость! Подтянул 6 свежих отрядов к линии фронта!',
+action: () => {
+const en = districts.filter(d => d.owner === 2);
+if (en.length) en[Math.floor(Math.random() * en.length)].army += 6;
+adjustMorale("ai", +5, "подтянул резервы");
+}},
+{ chance: 0.25, text: 'Пока мы спорили, твои разведчики перехватили наш грузовик (+4 отряда)!',
+action: () => {
+const my = districts.filter(d => d.owner === 1);
+if (my.length) my[Math.floor(Math.random() * my.length)].army += 4;
+adjustMorale("player", +4, "перехват грузовика");
+adjustMorale("ai", -3, "потерянный грузовик");
+}}
+]
+},
+{
+keywords: ['тактик', 'хромает', 'диверс', 'заложник', 'оборон'],
+outcomes: [
+{ chance: 0.35, text: 'Сам такой! Посмотрим, кто в конце партии смеяться будет!', action: null },
+{ chance: 0.40, text: 'Я ТЕБЕ ОТОМЩУ! Нанёс ответный артудар — минус 4 отряда!',
+action: () => {
+const my = districts.filter(d => d.owner === 1 && d.army > 1);
+if (my.length) {
+const target = my[Math.floor(Math.random() * my.length)];
+target.army = Math.max(1, target.army - 4);
+}
+adjustMorale("player", -7, "ответный артудар");
+adjustMorale("ai", +6, "ответный артудар удался");
+}},
+{ chance: 0.25, text: 'Твои слова так задели моих солдат, что трое дезертировали к тебе (+3 отряда)!',
+action: () => {
+const en = districts.filter(d => d.owner === 2 && d.army > 2);
+const my = districts.filter(d => d.owner === 1);
+if (en.length && my.length) { en[0].army = Math.max(1, en[0].army - 3); my[0].army += 3; }
+adjustMorale("player", +5, "дезертирство врага");
+adjustMorale("ai", -7, "дезертирство");
+}}
+]
+},
+{
+keywords: ['чай', 'пирожк', 'кот', 'барсик'],
+outcomes: [
+{ chance: 0.45, text: 'Передай Барсику привет, но Ульяновск я всё равно не отдам!', action: null },
+{ chance: 0.30, text: 'Уговорил! За душевный разговор держи 60 монет на провизию!',
+action: () => {
+addMoney(60);
+adjustMorale("player", +3, "душевный разговор");
+}},
+{ chance: 0.25, text: 'Твой кот стащил у меня со стола карту и 40 монет! Ну всё, отомщу!',
+action: () => {
+addMoney(40);
+const en = districts.filter(d => d.owner === 2);
+if (en.length) en[0].army += 4;
+adjustMorale("player", +5, "кот украл монеты");
+adjustMorale("ai", -6, "кот стащил карту");
+}}
+]
+},
+{
+keywords: ['кости', 'ставк', 'сыграем'],
+outcomes: [
+{ chance: 0.45, text: 'Заходи в штабной клуб, я тебя в пух и прах разнесу!', action: null },
+{ chance: 0.30, text: 'Вчера проиграл тебе в карты — вот честно отдаю долг: +55 монет!',
+action: () => {
+addMoney(55);
+adjustMorale("player", +3, "старый долг");
+adjustMorale("ai", -3, "отдал долг");
+}},
+{ chance: 0.25, text: 'Я поспорил с бойцами, что ты струсишь — и выиграл! К ним прибыло +5 добровольцев!',
+action: () => {
+const en = districts.filter(d => d.owner === 2);
+if (en.length) en[Math.floor(Math.random() * en.length)].army += 5;
+adjustMorale("ai", +4, "выиграл пари");
+}}
+]
+}
+];
+const FALLBACK_OUTCOMES = [
+{ chance: 0.50, text: 'Принято по рации! Готовь оборону, я скоро пойду в наступление!', action: null },
+{ chance: 0.30, text: 'За такие слова точно отомщу! Выслал подкрепление (+4 отряда)!',
+action: () => {
+const en = districts.filter(d => d.owner === 2);
+if (en.length) en[0].army += 4;
+adjustMorale("ai", +3, "подкрепление");
+}},
+{ chance: 0.20, text: 'Мои связисты перепутали частоты и перевели тебе 35 монет!',
+action: () => {
+addMoney(35);
+adjustMorale("player", +2, "ошибка связистов");
+}}
+];
+function pickWeighted(list) {
+let r = Math.random(), sum = 0;
+for (let i = 0; i < list.length; i++) {
+sum += list[i].chance;
+if (r <= sum) return list[i];
+}
+return list[list.length - 1];
+}
+function addAiMessage(text, isAction = false) {
+chatMessages.push({ sender: "ai", text, action: isAction });
+document.getElementById("chatPreviewText").innerText = text;
+document.getElementById("unreadDot").style.display = "block";
+renderChat();
+}
+function openChat() {
+document.getElementById("unreadDot").style.display = "none";
+renderChat();
+openModal("chatModal");
+}
+function renderChat() {
+const box = document.getElementById("chatHistory");
+if (!box) return;
+box.innerHTML = chatMessages.map(m =>
+`<div class="${m.sender === "ai" ? "msg-ai" : "msg-me"}${m.action ? " action" : ""}">${m.text}</div>`
+).join("");
+box.scrollTop = box.scrollHeight;
+}
+function sendReply(text) {
+chatMessages.push({ sender: "me", text });
+renderChat();
+const lower = text.toLowerCase();
+let matchedRule = null;
+for (const rule of REACTION_RULES) {
+if (rule.keywords.some(k => lower.includes(k))) { matchedRule = rule; break; }
+}
+const chosen = pickWeighted(matchedRule ? matchedRule.outcomes : FALLBACK_OUTCOMES);
+if (typeof chosen.action === "function") chosen.action();
+render();
+setTimeout(() => addAiMessage(chosen.text, typeof chosen.action === "function"), 350);
+}
+function usePromo() {
+const input = document.getElementById("promoInput");
+const code = input.value.trim().toUpperCase();
+if (!code) return;
+let ok = true;
+if (code === "КОТ" || code === "BARSIK") {
+addMoney(300);
+document.getElementById("catEmoji").innerText = "🦁";
+setStatus(`🐱 Промокод КОТ для ${playerName}: +300 монет и режим Льва!`);
+adjustMorale("player", +15, "режим Льва");
+adjustMorale("ai", -10, "лев Барсик");
+} else if (code === "73") {
+districts.forEach(d => { if (d.owner === 1) d.army += 10; });
+setStatus("🏛️ Код региона 73: +10 войск во все твои районы!");
+adjustMorale("player", +8, "код 73");
+} else {
+setStatus("❌ Неизвестный промокод!");
+ok = false;
+}
+input.value = "";
+if (ok) {
+triggerGeneralReaction(`Мои радисты перехватили твой секретный шифр «${code}», ${playerName}!`);
+closeModal("cheatModal");
+}
+saveGame();
+render();
+}
+function cheatAddMoney() {
+addMoney(500);
+setStatus(`⚡ Чит для ${playerName}: +500 монет в казну!`);
+triggerGeneralReaction(`ЭЙ! ${playerName} залез в Секретный пульт! Это не по правилам штаба!`);
+adjustMorale("player", +5, "чит: монеты");
+closeModal("cheatModal");
+saveGame();
+render();
+}
+function cheatAddTroops() {
+districts.forEach(d => { if (d.owner === 1) d.army += 15; });
+setStatus("⚡ Чит: +15 войск во все твои точки!");
+triggerGeneralReaction(`Откуда у тебя сразу столько новобранцев, ${playerName}?! Ты нажал секретную кнопку!`);
+adjustMorale("player", +10, "чит: войска");
+closeModal("cheatModal");
+saveGame();
+render();
+}
+function cheatTakeCapital() {
+const uly = getDistrict(4);
+if (uly) { uly.owner = 1; uly.army = 20; uly.fortified = false; uly.draftedThisTurn = false; }
+setStatus(`⚡ Чит: ${playerName} взял столицу Ульяновск под контроль!`);
+triggerGeneralReaction(`Ульяновск захвачен без единого выстрела?! ${playerName}, это читерство чистой воды!`);
+adjustMorale("player", +20, "чит: столица");
+adjustMorale("ai", -25, "чит: потеря столицы");
+closeModal("cheatModal");
+checkWin();
+saveGame();
+render();
+}
+function cheatHalfEnemy() {
+districts.forEach(d => { if (d.owner === 2) d.army = Math.max(1, Math.floor(d.army / 2)); });
+setStatus("⚡ Чит: Армия врага ополовинена!");
+adjustMorale("ai", -15, "чит: армия ополовинена");
+closeModal("cheatModal");
+saveGame();
+render();
+}
+function cheatInstantWin() {
+districts.forEach(d => { d.owner = 1; if (d.army < 5) d.army = 5; d.fortified = false; d.draftedThisTurn = false; });
+closeModal("cheatModal");
+adjustMorale("player", +50, "чит: мгновенная победа");
+checkWin();
+saveGame();
+render();
+}
+function cheatShowMorale() {
+showMoraleDetails();
+closeModal("cheatModal");
+}
+function openHostageModal() {
+if (!hostageEvent) return;
+const d = getDistrict(hostageEvent.targetId);
+if (!d) return;
+document.getElementById("hostageDesc").innerText =
+`Диверсанты удерживают штаб в точке «${d.name}» (сейчас там ${d.army} твоих бойцов). Выбери план контр-операции, командир ${playerName}:`;
+document.getElementById("hostageTimerText").innerText =
+`⏳ Осталось ходов до отхода диверсантов: ${hostageEvent.turnsLeft}`;
+openModal("hostageModal");
+}
+function rescueByStorm() {
+if (!hostageEvent) return;
+const d = getDistrict(hostageEvent.targetId);
+if (!d || d.army < 4) {
+setStatus("❌ Для штурма нужно минимум 4 бойца в этом районе!");
+closeModal("hostageModal");
+return;
+}
+closeModal("hostageModal");
+if (Math.random() < 0.75) {
+d.army += 12;
+addMoney(60);
+setStatus(`🏆 КОНТР-ОПЕРАЦИЯ УСПЕШНА! Заложники в «${d.name}» спасены (+12 бойцов, +60 💰)!`);
+triggerGeneralReaction(
+`Чёрт возьми, ${playerName}! Твой спецназ сработал молниеносно в «${d.name}»!`,
+`🎖️ ГЕРОИЗМ: Спецназ командира ${playerName} освободил заложников в районе «${d.name}»!`
+);
+adjustMorale("player", +15, "спасение заложников");
+adjustMorale("ai", -10, "провал диверсии");
+playSound('win');
+} else {
+d.army = Math.max(1, d.army - 3);
+setStatus(`💥 Тяжёлый бой в «${d.name}»! Заложники спасены, но потеряно 3 бойца.`);
+triggerGeneralReaction(`Дорого тебе обошёлся этот штурм в «${d.name}», ${playerName}!`);
+adjustMorale("player", +3, "заложники спасены, но дорогой ценой");
+adjustMorale("ai", -3, "тяжёлый бой");
+playSound('lose');
+}
+hostageEvent = null;
+saveGame();
+render();
+}
+function rescueByRansom() {
+if (!hostageEvent) return;
+if (money < 110) {
+setStatus("❌ Не хватает монет для выкупа! Нужно 110 💰.");
+closeModal("hostageModal");
+return;
+}
+const d = getDistrict(hostageEvent.targetId);
+money -= 110;
+if (d) d.army += 4;
+closeModal("hostageModal");
+setStatus(`🤝 Выкуп выплачен! Заложники в «${d ? d.name : "районе"}» свободны (+4 бойца).`);
+triggerGeneralReaction(`Приятно иметь дело с щедрым командиром, ${playerName}! Мои люди отходят.`);
+adjustMorale("player", +5, "заложники выкуплены");
+hostageEvent = null;
+saveGame();
+render();
+}
+function captureEnemyHostages() {
+if (gameOver) return;
+if (peaceMode) {
+addAiMessage(`Эй, ${playerName}, у нас же перемирие! Какие заложники?!`);
+return;
+}
+if (money < 70) {
+addAiMessage(`У тебя даже 70 монет на разведгруппу нет, ${playerName}!`);
+return;
+}
+const enemies = districts.filter(d => d.owner === 2);
+if (enemies.length === 0) return;
+money -= 70;
+const target = enemies[Math.floor(Math.random() * enemies.length)];
+if (Math.random() < 0.7) {
+const ransom = 160;
+addMoney(ransom);
+target.army = Math.max(1, target.army - 3);
+closeModal("chatModal");
+setStatus(`🕵️ СПЕЦОПЕРАЦИЯ! В «${target.name}» взяты пленные — враг заплатил ${ransom} 💰 выкупа!`);
+triggerGeneralReaction(
+`ПРОКЛЯТЬЕ, ${playerName}! Твои разведчики ворвались в штаб в «${target.name}»! Забирай свои ${ransom} монет!`,
+`⚡ СЕНСАЦИЯ: Разведка командира ${playerName} взяла в плен штаб врага в районе «${target.name}»!`
+);
+adjustMorale("player", +12, "успешная диверсия");
+adjustMorale("ai", -12, "пленение штаба");
+playSound('win');
+} else {
+closeModal("chatModal");
+setStatus(`❌ Разведгруппа в «${target.name}» раскрыта! Потрачено 70 💰.`);
+triggerGeneralReaction(`Ха-ха! Моя охрана в «${target.name}» поймала твоих шпионов, ${playerName}!`);
+adjustMorale("player", -6, "провал диверсии");
+adjustMorale("ai", +8, "пойманы шпионы");
+playSound('lose');
+}
+saveGame();
+render();
+}
+function updateDiffUI() {
+const cfg = AI_DIFFICULTIES[currentDiff];
+const badge = document.getElementById("diffBadge");
+if (badge) {
+badge.innerText = `${cfg.icon} ${cfg.label}`;
+badge.style.borderColor = cfg.color;
+badge.style.color = cfg.color;
+}
+const startRow = document.getElementById("startDiffRow");
+if (startRow) {
+startRow.innerHTML = Object.values(AI_DIFFICULTIES).map(d => {
+const isSel = d.id === currentDiff;
+return `<button class="preset-chip" style="${isSel ? `border-color:${d.color}; background:#0f172a; color:${d.color};` : ""}" onclick="setDifficulty('${d.id}', true)">${d.icon} ${d.label}</button>`;
+}).join("");
+}
+const list = document.getElementById("diffOptionsList");
+if (list) {
+list.innerHTML = Object.values(AI_DIFFICULTIES).map(d => {
+const isSel = d.id === currentDiff;
+return `
+<div class="diff-option ${isSel ? "active" : ""}" onclick="setDifficulty('${d.id}', false)">
+<div>
+<div class="diff-name" style="color:${d.color};">${d.icon} ${d.label}</div>
+<div class="diff-desc">${d.desc}</div>
+</div>
+<div style="font-size:16px;">${isSel ? "✅" : "▸"}</div>
+</div>
+`;
+}).join("");
+}
+}
+function openDiffModal() { updateDiffUI(); openModal("diffModal"); }
+function setDifficulty(diffId, silent) {
+if (!AI_DIFFICULTIES[diffId]) return;
+currentDiff = diffId;
+try { localStorage.setItem("uly_ai_diff", diffId); } catch(e) {}
+updateDiffUI();
+if (!silent) {
+closeModal("diffModal");
+const cfg = AI_DIFFICULTIES[currentDiff];
+setStatus(`🧠 Сложность ИИ изменена: ${cfg.icon} ${cfg.label}!`);
+const quotes = {
+harmless: `Ладно, ${playerName}, сегодня я добрый — просто любуюсь видом на Волгу.`,
+easy: `Не расслабляйся, ${playerName}, я всё равно буду поглядывать за мостами!`,
+medium: `Теперь повоюем по-настоящему, ${playerName}!`,
+hardcore: `Внимание всем дивизиям! Режим ХАРДКОР! ${playerName}, держись!`,
+impossible: `ТЫ САМ ЭТОГО ЗАХОТЕЛ, ${playerName}! Включаю режим НЕВОЗМОЖНЫЙ — пощады не будет!`
+};
+addAiMessage(quotes[diffId]);
+saveGame();
+}
+}
+function initSpecBattle() {
+specTurn = 1;
+specSelectedId = null;
+specWon = false;
+specLost = false;
+specNodes = [
+{ id:1, name:"Ж/д вокзал", owner:1, army:7, x:22, y:22, links:[2,3,4], sub:"Плацдарм" },
+{ id:2, name:"Старая водонапорная башня", owner:0, army:3, x:54, y:18, links:[1,4,5], sub:"+2 бойца/ход", isTower:true },
+{ id:3, name:"Школа №1", owner:1, army:5, x:20, y:52, links:[1,4,6], sub:"" },
+{ id:4, name:"Мемориал Победы", owner:0, army:4, x:50, y:46, links:[1,2,3,5,6,7], sub:"Центр" },
+{ id:5, name:"Промзона", owner:2, army:5, x:82, y:34, links:[2,4,7], sub:"" },
+{ id:6, name:"ул. Советская", owner:0, army:3, x:34, y:78, links:[3,4,7], sub:"" },
+{ id:7, name:"Воинская часть", owner:2, army:9, x:78, y:74, links:[4,5,6], sub:"База врага" }
+];
+}
+function openSpecMap() {
+if (specNodes.length === 0 || specWon || specLost) initSpecBattle();
+document.getElementById("specOverlay").style.display = "flex";
+updateTvBar(`🚨 ТРЕВОГА! Командир ${playerName} начал зачистку Ульяновска!`);
+setSpecStatus(`${playerName}, выбей диверсантов из Воинской части и Промзоны!`);
+renderSpecMap();
+}
+function closeSpecMap() {
+document.getElementById("specOverlay").style.display = "none";
+document.getElementById("specDefeatModal").style.display = "none";
+setStatus(`Возврат на карту области. Нажми на синий район!`);
+render();
+}
+function retrySpecBattle() {
+document.getElementById("specDefeatModal").style.display = "none";
+initSpecBattle();
+setSpecStatus(`${playerName}, новая попытка зачистки Ульяновска!`);
+renderSpecMap();
+}
+function setSpecStatus(txt) {
+document.getElementById("specStatusText").innerText = txt;
+document.getElementById("specTurnText").innerText = `Ход спецоперации: ${specTurn}`;
+}
+function getSpecNode(id) { return specNodes.find(n => n.id === id); }
+function renderSpecMap() {
+const map = document.getElementById("specMap");
+const svg = document.getElementById("specLinesSvg");
+document.querySelectorAll(".spec-node").forEach(el => el.remove());
+svg.innerHTML = "";
+specNodes.forEach(n => {
+n.links.forEach(targetId => {
+if (n.id < targetId) {
+const t = getSpecNode(targetId);
+if (!t) return;
+const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+line.setAttribute("x1", n.x + "%"); line.setAttribute("y1", n.y + "%");
+line.setAttribute("x2", t.x + "%"); line.setAttribute("y2", t.y + "%");
+line.setAttribute("stroke", "#64748b");
+line.setAttribute("stroke-width", "2.5");
+svg.appendChild(line);
+}
+});
+});
+const sel = specSelectedId !== null ? getSpecNode(specSelectedId) : null;
+if (specSelectedId !== null && (!sel || sel.owner !== 1 || sel.army <= 1)) {
+specSelectedId = null;
+}
+const validTargets = specSelectedId !== null ? getSpecNode(specSelectedId).links : [];
+specNodes.forEach(n => {
+const el = document.createElement("div");
+el.className = `spec-node owner-${n.owner}` + (n.isTower ? " tower" : "");
+if (n.id === specSelectedId) el.classList.add("selected");
+if (validTargets.includes(n.id)) el.classList.add("target");
+el.style.left = n.x + "%"; el.style.top = n.y + "%";
+const subHtml = n.sub ? `<div class="spec-sub">${n.sub}</div>` : "";
+el.innerHTML = `<div class="d-name">${n.name}</div>${subHtml}<div class="d-army">⚔️ ${n.army}</div>`;
+el.onclick = () => onSpecNodeClick(n.id);
+map.appendChild(el);
+});
+}
+function onSpecNodeClick(id) {
+const n = getSpecNode(id);
+if (!n) return;
+if (specSelectedId === null) {
+if (n.owner === 1 && n.army > 1) {
+specSelectedId = id;
+setSpecStatus(`Выбрана точка: ${n.name} (${n.army}). Жми на зелёную цель!`);
+} else if (n.owner === 1) {
+setSpecStatus(`На точке «${n.name}» всего 1 боец — нужно минимум 2!`);
+} else {
+setSpecStatus(`Выбери свой синий плацдарм!`);
+}
+} else {
+const from = getSpecNode(specSelectedId);
+if (id === specSelectedId) {
+specSelectedId = null;
+setSpecStatus("Выбор снят.");
+} else if (from && from.links.includes(id)) {
+moveOrAttackSpec(specSelectedId, id);
+specSelectedId = null;
+checkSpecWin();
+} else if (n.owner === 1 && n.army > 1) {
+specSelectedId = id;
+setSpecStatus(`Переключились на: ${n.name}.`);
+} else {
+setSpecStatus("Нет прямой дороги между этими точками города!");
+specSelectedId = null;
+}
+}
+renderSpecMap();
+}
+function moveOrAttackSpec(fromId, toId) {
+const from = getSpecNode(fromId);
+const to = getSpecNode(toId);
+if (!from || !to) return;
+const troops = from.army - 1;
+if (troops <= 0) return;
+const effAtk = troops * 1.0;
+const effDef = to.army * 1.0;
+if (effAtk > effDef) {
+const attackerLoss = Math.max(1, Math.ceil((effDef / 1.0) * 0.5));
+const survivors = Math.max(1, troops - attackerLoss);
+to.army = survivors;
+to.owner = from.owner;
+from.army = 1;
+if (from.owner === 1) setSpecStatus(`Точка «${to.name}» зачищена! Твои потери: ${attackerLoss}.`);
+} else {
+const defenderLoss = Math.max(1, Math.ceil((effAtk / 1.0) * 0.7));
+to.army = Math.max(1, to.army - defenderLoss);
+from.army = 1;
+if (from.owner === 1) setSpecStatus(`Атака на «${to.name}» отбита! Твои потери: ${troops}, враг потерял: ${defenderLoss}.`);
+}
+}
+function endSpecTurn() {
+specSelectedId = null;
+const aiNodes = specNodes.filter(n => n.owner === 2 && n.army > 2);
+aiNodes.forEach(ai => {
+const targets = ai.links.map(id => getSpecNode(id)).filter(t => t && t.owner !== 2);
+if (targets.length > 0) {
+targets.sort((a, b) => a.army - b.army);
+if (ai.army - 1 > targets[0].army || Math.random() > 0.4) {
+moveOrAttackSpec(ai.id, targets[0].id);
+}
+}
+});
+specNodes.forEach(n => {
+if (n.owner !== 0) n.army += n.isTower ? 2 : 1;
+});
+specTurn++;
+setSpecStatus(`Ход ${specTurn}: Старая башня даёт +2 бойца владельцу!`);
+checkSpecWin();
+renderSpecMap();
+}
+function checkSpecWin() {
+const enemies = specNodes.filter(n => n.owner === 2).length;
+const players = specNodes.filter(n => n.owner === 1).length;
+if (enemies === 0 && !specWon && !specLost) {
+specWon = true;
+addMoney(300);
+const capital = getDistrict(4);
+if (capital) { capital.owner = 1; capital.army += 15; }
+setSpecStatus(`🏆 ПОБЕДА В СПЕЦОПЕРАЦИИ! +300 💰 и +15 элитных бойцов в Ульяновск!`);
+updateTvBar(`МОЛНИЯ: Спецназ командира ${playerName} полностью зачистил Ульяновск!`);
+addAiMessage(`Невероятно, ${playerName}! Ты выбил моих диверсантов из Ульяновска!`);
+adjustMorale("player", +15, "зачистка Ульяновска");
+adjustMorale("ai", -12, "потеря Ульяновска");
+playSound('win');
+checkWin();
+saveGame();
+render();
+} else if (players === 0 && !specWon && !specLost) {
+specLost = true;
+playSound('lose');
+openModal("specDefeatModal");
+}
+}
+function handle3DClick() {
+shooter3dClicks++;
+clearTimeout(shooter3dTimer);
+shooter3dTimer = setTimeout(() => { shooter3dClicks = 0; }, 1500);
+if (shooter3dClicks >= 3) {
+shooter3dClicks = 0;
+clearTimeout(shooter3dTimer);
+openShooter();
+}
+}
+function openShooter() {
+document.getElementById("shooterOverlay").style.display = "flex";
+document.getElementById("shooterStartScreen").style.display = "flex";
+document.getElementById("shooterGameover").style.display = "none";
+document.getElementById("shooterHud").innerText = "💀 0 | ⏱️ 0";
+if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+}
+function closeShooter() {
+if (shooterAnimId) cancelAnimationFrame(shooterAnimId);
+shooterAnimId = null;
+shooterState = null;
+document.getElementById("shooterOverlay").style.display = "none";
+}
+function startShooterGame() {
+document.getElementById("shooterStartScreen").style.display = "none";
+document.getElementById("shooterGameover").style.display = "none";
+const canvas = document.getElementById("shooterCanvas");
+const wrap = canvas.parentElement;
+canvas.width = wrap.clientWidth;
+canvas.height = wrap.clientHeight;
+shooterState = {
+player: { x: canvas.width / 2, y: canvas.height / 2, r: 14, speed: 3.5, hp: 3 },
+bullets: [],
+enemies: [],
+spawnTimer: 0,
+shootCooldown: 0,
+spawnInterval: 60,
+kills: 0,
+elapsed: 0,
+running: true,
+keys: { up: false, down: false, left: false, right: false },
+shootHeld: false
+};
+shooterLastTime = performance.now();
+shooterAnimId = requestAnimationFrame(shooterLoop);
+}
+function setupShooterControls() {
+const joystick = document.getElementById("shooterJoystick");
+const stick = document.getElementById("shooterStick");
+const shootBtn = document.getElementById("btnShoot");
+let joyActive = false;
+const updateJoystick = (e) => {
+if (!joyActive || !shooterState) return;
+e.preventDefault();
+const rect = joystick.getBoundingClientRect();
+const x = e.clientX - rect.left - rect.width / 2;
+const y = e.clientY - rect.top - rect.height / 2;
+const max = 30;
+const mag = Math.hypot(x, y) || 1;
+const scale = Math.min(1, max / mag);
+const dx = x * scale;
+const dy = y * scale;
+stick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+shooterState.keys.left = dx / max < -0.3;
+shooterState.keys.right = dx / max > 0.3;
+shooterState.keys.up = dy / max < -0.3;
+shooterState.keys.down = dy / max > 0.3;
+};
+const resetJoystick = () => {
+joyActive = false;
+stick.style.transform = "translate(-50%, -50%)";
+if (shooterState) shooterState.keys = { up: false, down: false, left: false, right: false };
+};
+joystick.addEventListener("pointerdown", e => {
+joyActive = true;
+joystick.setPointerCapture(e.pointerId);
+updateJoystick(e);
+});
+joystick.addEventListener("pointermove", updateJoystick);
+joystick.addEventListener("pointerup", resetJoystick);
+joystick.addEventListener("pointercancel", resetJoystick);
+joystick.addEventListener("lostpointercapture", resetJoystick);
+shootBtn.addEventListener("pointerdown", e => {
+e.preventDefault();
+if (shooterState) shooterState.shootHeld = true;
+});
+shootBtn.addEventListener("pointerup", () => { if (shooterState) shooterState.shootHeld = false; });
+shootBtn.addEventListener("pointercancel", () => { if (shooterState) shooterState.shootHeld = false; });
+shootBtn.addEventListener("lostpointercapture", () => { if (shooterState) shooterState.shootHeld = false; });
+}
+function shooterLoop(now) {
+if (!shooterState || !shooterState.running) return;
+const dt = Math.min((now - shooterLastTime) / 16.67, 2);
+shooterLastTime = now;
+const canvas = document.getElementById("shooterCanvas");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const s = shooterState;
+const p = s.player;
+if (s.keys.left) p.x -= p.speed * dt;
+if (s.keys.right) p.x += p.speed * dt;
+if (s.keys.up) p.y -= p.speed * dt;
+if (s.keys.down) p.y += p.speed * dt;
+p.x = Math.max(p.r, Math.min(W - p.r, p.x));
+p.y = Math.max(p.r, Math.min(H - p.r, p.y));
+s.shootCooldown -= dt;
+if (s.shootHeld && s.shootCooldown <= 0) {
+s.shootCooldown = 8;
+let target = null, best = Infinity;
+s.enemies.forEach(e => {
+const d = Math.hypot(e.x - p.x, e.y - p.y);
+if (d < best) { best = d; target = e; }
+});
+let dx = 0, dy = -1;
+if (target) {
+const len = Math.hypot(target.x - p.x, target.y - p.y) || 1;
+dx = (target.x - p.x) / len;
+dy = (target.y - p.y) / len;
+}
+s.bullets.push({ x: p.x, y: p.y, vx: dx * 7, vy: dy * 7, r: 4 });
+}
+s.bullets.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; });
+s.bullets = s.bullets.filter(b => b.x > -10 && b.x < W + 10 && b.y > -10 && b.y < H + 10);
+s.spawnTimer += dt;
+if (s.spawnTimer > s.spawnInterval) {
+s.spawnTimer = 0;
+const side = Math.floor(Math.random() * 4);
+let ex, ey;
+if (side === 0) { ex = Math.random() * W; ey = -20; }
+else if (side === 1) { ex = W + 20; ey = Math.random() * H; }
+else if (side === 2) { ex = Math.random() * W; ey = H + 20; }
+else { ex = -20; ey = Math.random() * H; }
+s.enemies.push({ x: ex, y: ey, r: 13, hp: 2, speed: 0.9 + Math.random() * 0.6 });
+}
+s.enemies.forEach(e => {
+const len = Math.hypot(p.x - e.x, p.y - e.y) || 1;
+e.x += (p.x - e.x) / len * e.speed * dt;
+e.y += (p.y - e.y) / len * e.speed * dt;
+});
+s.bullets = s.bullets.filter(b => {
+let hit = false;
+s.enemies.forEach(e => {
+if (!hit && Math.hypot(b.x - e.x, b.y - e.y) < e.r + b.r) {
+e.hp -= 1;
+hit = true;
+if (e.hp <= 0) s.kills++;
+}
+});
+return !hit;
+});
+s.enemies = s.enemies.filter(e => e.hp > 0);
+s.enemies.forEach(e => {
+if (Math.hypot(p.x - e.x, p.y - e.y) < e.r + p.r) {
+p.hp -= 1;
+e.hp = 0;
+if (navigator.vibrate) navigator.vibrate(120);
+}
+});
+s.enemies = s.enemies.filter(e => e.hp > 0);
+s.elapsed += dt / 60;
+s.spawnInterval = Math.max(18, 60 - Math.floor(s.elapsed) * 2);
+document.getElementById("shooterHud").innerText = `💀 ${s.kills} | ⏱️ ${Math.floor(s.elapsed)}`;
+if (p.hp <= 0) {
+s.running = false;
+document.getElementById("shooterStats").innerText = `Убито: ${s.kills} | Секунд: ${Math.floor(s.elapsed)}`;
+document.getElementById("shooterGameover").style.display = "flex";
+if (navigator.vibrate) navigator.vibrate([200, 100, 300]);
+return;
+}
+ctx.fillStyle = "#0b1220";
+ctx.fillRect(0, 0, W, H);
+ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+ctx.lineWidth = 1;
+for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+s.enemies.forEach(e => {
+ctx.fillStyle = "#dc2626";
+ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+ctx.strokeStyle = "#fca5a5"; ctx.lineWidth = 2; ctx.stroke();
+});
+s.bullets.forEach(b => {
+ctx.fillStyle = "#facc15";
+ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+});
+ctx.fillStyle = "#2563eb";
+ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+ctx.strokeStyle = "#93c5fd"; ctx.lineWidth = 3; ctx.stroke();
+for (let i = 0; i < 3; i++) {
+ctx.fillStyle = i < p.hp ? "#10b981" : "#334155";
+ctx.beginPath(); ctx.arc(20 + i * 24, 20, 8, 0, Math.PI * 2); ctx.fill();
+}
+shooterAnimId = requestAnimationFrame(shooterLoop);
+}
+
+setupShooterControls();
+document.getElementById("btnSound").innerText = soundEnabled ? "🔊" : "🔇";
+setInterval(roamCat, 5000);
+
+if (localStorage.getItem("uly_save_v82")) {
+document.getElementById("btnContinue").style.display = "block";
+}
+
+document.getElementById("playerNameInput").value = playerName === "Командир" ? "" : playerName;
+updateDiffUI();
+updateMoraleBadge();
+</script>
+</body>
+</html>
