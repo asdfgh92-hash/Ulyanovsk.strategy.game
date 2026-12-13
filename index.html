@@ -75,9 +75,21 @@ min-height: 32px; display: flex; align-items: center; justify-content: center;
 }
 .map-container {
 position: relative; flex: 1;
-background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+background: #0d131f;
 border-radius: 14px; border: 2px solid #334155; overflow: hidden;
+touch-action: none;
 }
+#empireCanvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.zoom-controls {
+position: absolute; right: 8px; bottom: 8px; z-index: 25;
+display: flex; flex-direction: column; gap: 4px;
+}
+.zoom-btn {
+width: 34px; height: 34px; border-radius: 8px;
+background: rgba(15, 23, 42, 0.9); border: 1.5px solid #475569;
+color: #f8fafc; font-weight: 900; font-size: 16px; cursor: pointer;
+}
+.zoom-btn:active { background: #334155; }
 svg.lines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 .volga {
 position: absolute; left: 68%; top: -5%; width: 6%; height: 110%;
@@ -399,14 +411,17 @@ box-shadow: 0 0 25px rgba(239, 68, 68, 0.45);
 </div>
 <div class="status-strip" id="statusText">Нажми на свой синий район!</div>
 <div class="map-container" id="map">
-<div class="volga"></div>
-<div class="volga-label">Р. ВОЛГА</div>
+<canvas id="empireCanvas"></canvas>
+<div class="zoom-controls">
+<button class="zoom-btn" onclick="zoomEmpireMap(0.25)">+</button>
+<button class="zoom-btn" onclick="zoomEmpireMap(-0.25)">−</button>
+<button class="zoom-btn" style="font-size:12px;" onclick="resetEmpireCamera()">🎯</button>
+</div>
 <div class="easter-rock" onclick="clickRock()" title="Камень на берегу">🪨</div>
 <div class="cat-widget" onclick="petCat()">
 <div class="cat-emoji" id="catEmoji">🐱</div>
 <div class="cat-speech" id="catSpeech">Мяу! Погладь меня!</div>
 </div>
-<svg class="lines" id="linesSvg"></svg>
 </div>
 <div class="chat-preview" onclick="openChat()">
 <span class="chat-sender">Генерал Заволжья:</span>
@@ -670,6 +685,27 @@ box-shadow: 0 0 25px rgba(239, 68, 68, 0.45);
 </div>
 </div>
 <script>
+let empCam = { zoom: 1, x: 0, y: 0 };
+let empFloats = [];
+let empEffects = [];
+
+const VOLGA_POLY = [
+  [65, -5], [71, -5], [75, 105], [69, 105]
+];
+
+const PROV_POLYS = {
+  0: [[10, 4], [38, 4], [36, 22], [12, 22]],
+  1: [[12, 23], [36, 23], [35, 46], [10, 46]],
+  2: [[37, 15], [52, 15], [51, 35], [36, 35]],
+  3: [[4, 52], [24, 52], [24, 86], [4, 86]],
+  4: [[53, 8], [66, 8], [67, 30], [52, 30]],
+  5: [[52, 32], [68, 32], [70, 62], [50, 62]],
+  6: [[25, 47], [48, 47], [48, 68], [25, 68]],
+  7: [[74, 8], [96, 8], [96, 40], [75, 40]],
+  8: [[28, 70], [56, 70], [56, 92], [28, 92]],
+  9: [[75, 42], [96, 42], [96, 72], [76, 72]]
+};
+
 let districts = [];
 let selectedId = null;
 let turn = 1;
@@ -1191,25 +1227,210 @@ setStatus(`Странный камень на берегу Волги... (${rock
 if (rockClicks === 2) triggerGeneralReaction(`Эй, ${playerName}, что твои бойцы там ищут у берега Волги? Камни пинают?`);
 }
 }
+
 function showFloatingText(nodeEl, text, color) {
-const floatEl = document.createElement("div");
-floatEl.className = "floating-text";
-floatEl.style.color = color;
-floatEl.innerText = text;
-nodeEl.appendChild(floatEl);
-setTimeout(() => floatEl.remove(), 1200);
+const d = (nodeEl && nodeEl.id !== undefined) ? nodeEl : (selectedId !== null ? getDistrict(selectedId) : districts[0]);
+if (!d) return;
+empFloats.push({ x: d.x, y: d.y - 4, text, color, life: 1.0 });
+}
+function triggerProvFlash(d, color) {
+if (!d) return;
+empEffects.push({ id: d.id, color, life: 1.0 });
+}
+function zoomEmpireMap(delta) {
+empCam.zoom = Math.max(0.85, Math.min(2.6, empCam.zoom + delta));
+render();
+}
+function resetEmpireCamera() {
+empCam = { zoom: 1, x: 0, y: 0 };
+render();
+}
+function screenToMapPct(clientX, clientY) {
+const canvas = document.getElementById("empireCanvas");
+const rect = canvas.getBoundingClientRect();
+const sx = clientX - rect.left;
+const sy = clientY - rect.top;
+const cx = rect.width / 2, cy = rect.height / 2;
+const wx = (sx - cx - empCam.x) / empCam.zoom + cx;
+const wy = (sy - cy - empCam.y) / empCam.zoom + cy;
+return { px: (wx / rect.width) * 100, py: (wy / rect.height) * 100 };
+}
+function pointInPoly(px, py, poly) {
+let inside = false;
+for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+const xi = poly[i][0], yi = poly[i][1];
+const xj = poly[j][0], yj = poly[j][1];
+const intersect = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 0.0001) + xi);
+if (intersect) inside = !inside;
+}
+return inside;
 }
 function render() {
-const map = document.getElementById("map");
-const svg = document.getElementById("linesSvg");
-document.querySelectorAll(".node").forEach(el => el.remove());
-svg.innerHTML = "";
+const canvas = document.getElementById("empireCanvas");
+if (!canvas) return;
+const wrap = canvas.parentElement;
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+if (canvas.width !== Math.floor(wrap.clientWidth * dpr) || canvas.height !== Math.floor(wrap.clientHeight * dpr)) {
+canvas.width = Math.floor(wrap.clientWidth * dpr);
+canvas.height = Math.floor(wrap.clientHeight * dpr);
+}
+const W = wrap.clientWidth, H = wrap.clientHeight;
+const ctx = canvas.getContext("2d");
+ctx.save();
+ctx.scale(dpr, dpr);
+
+ctx.fillStyle = "#111827";
+ctx.fillRect(0, 0, W, H);
+
+ctx.translate(W / 2 + empCam.x, H / 2 + empCam.y);
+ctx.scale(empCam.zoom, empCam.zoom);
+ctx.translate(-W / 2, -H / 2);
+
+ctx.strokeStyle = "rgba(148, 163, 184, 0.07)";
+ctx.lineWidth = 1;
+for (let gx = 0; gx <= 100; gx += 5) {
+ctx.beginPath(); ctx.moveTo(gx * W / 100, 0); ctx.lineTo(gx * W / 100, H); ctx.stroke();
+}
+for (let gy = 0; gy <= 100; gy += 5) {
+ctx.beginPath(); ctx.moveTo(0, gy * H / 100); ctx.lineTo(W, gy * H / 100); ctx.stroke();
+}
+
+const selectedDist = selectedId !== null ? getDistrict(selectedId) : null;
+if (selectedId !== null && (!selectedDist || selectedDist.owner !== 1)) selectedId = null;
+const validTargets = (selectedId !== null && selectedDist && selectedDist.army > 1) ? selectedDist.linksArr : [];
+
+districts.forEach(d => {
+const poly = PROV_POLYS[d.id];
+if (!poly) return;
+ctx.beginPath();
+poly.forEach((pt, idx) => {
+const vx = pt[0] * W / 100, vy = pt[1] * H / 100;
+if (idx === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+});
+ctx.closePath();
+
+if (d.owner === 1) ctx.fillStyle = "#1d4ed8";
+else if (d.owner === 2) ctx.fillStyle = "#b91c1c";
+else ctx.fillStyle = "#334155";
+ctx.fill();
+
+ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
+ctx.fillRect((d.x - 3) * W / 100, (d.y + 4) * H / 100, 6 * W / 100, 2);
+
+if (d.id === selectedId) {
+ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+ctx.fill();
+} else if (validTargets.includes(d.id)) {
+ctx.fillStyle = "rgba(74, 222, 128, 0.22)";
+ctx.fill();
+}
+
+const fx = empEffects.find(e => e.id === d.id);
+if (fx) {
+ctx.fillStyle = fx.color;
+ctx.globalAlpha = fx.life * 0.55;
+ctx.fill();
+ctx.globalAlpha = 1;
+}
+
+ctx.lineJoin = "round";
+if (d.id === selectedId) {
+ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3;
+} else if (validTargets.includes(d.id)) {
+ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2.5;
+} else {
+ctx.strokeStyle = "#090d16"; ctx.lineWidth = 2.2;
+}
+ctx.stroke();
+});
+
+ctx.beginPath();
+VOLGA_POLY.forEach((pt, idx) => {
+const vx = pt[0] * W / 100, vy = pt[1] * H / 100;
+if (idx === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+});
+ctx.closePath();
+ctx.fillStyle = "#0284c7";
+ctx.fill();
+ctx.strokeStyle = "#38bdf8";
+ctx.lineWidth = 1.5;
+ctx.stroke();
+
+ctx.save();
+ctx.translate(68.5 * W / 100, 48 * H / 100);
+ctx.rotate(Math.PI / 2 - 0.05);
+ctx.fillStyle = "rgba(224, 242, 254, 0.75)";
+ctx.font = "bold 10px sans-serif";
+ctx.textAlign = "center";
+ctx.fillText("Р. ВОЛГА", 0, 0);
+ctx.restore();
+
 districts.forEach(d => {
 d.linksArr.forEach(targetId => {
 if (d.id < targetId) {
 const t = getDistrict(targetId);
 if (!t) return;
-const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+const isBridge = (d.x < 68 && t.x > 68) || (d.x > 68 && t.x < 68);
+ctx.beginPath();
+ctx.moveTo(d.x * W / 100, d.y * H / 100);
+ctx.lineTo(t.x * W / 100, t.y * H / 100);
+ctx.setLineDash(isBridge ? [6, 4] : [3, 4]);
+ctx.strokeStyle = isBridge ? "#7dd3fc" : "rgba(226, 232, 240, 0.35)";
+ctx.lineWidth = isBridge ? 2.5 : 1.5;
+ctx.stroke();
+ctx.setLineDash([]);
+}
+});
+});
+
+districts.forEach(d => {
+const cx = d.x * W / 100, cy = d.y * H / 100;
+ctx.font = "800 10px system-ui, sans-serif";
+ctx.textAlign = "center";
+ctx.fillStyle = "rgba(9, 13, 22, 0.75)";
+ctx.fillText(d.name.toUpperCase(), cx + 1, cy - 12);
+ctx.fillStyle = d.id === 4 ? "#fde047" : "#f8fafc";
+ctx.fillText((d.id === 4 ? "★ " : "") + d.name.toUpperCase(), cx, cy - 13);
+
+const bw = d.fortified ? 48 : 38, bh = 19;
+ctx.fillStyle = "#090d16";
+ctx.fillRect(cx - bw / 2, cy - 8, bw, bh);
+ctx.strokeStyle = d.owner === 1 ? "#60a5fa" : d.owner === 2 ? "#f87171" : "#94a3b8";
+ctx.lineWidth = 1.5;
+ctx.strokeRect(cx - bw / 2, cy - 8, bw, bh);
+
+ctx.fillStyle = d.owner === 1 ? "#3b82f6" : d.owner === 2 ? "#ef4444" : "#64748b";
+ctx.fillRect(cx - bw / 2 + 2, cy - 6, 5, bh - 4);
+
+ctx.fillStyle = "#ffffff";
+ctx.font = "900 11px system-ui, sans-serif";
+ctx.fillText(d.army + (d.fortified ? "🛡" : ""), cx + 3, cy + 5);
+
+if (hostageEvent && hostageEvent.targetId === d.id && d.owner === 1) {
+ctx.fillStyle = "#991b1b";
+ctx.fillRect(cx - 34, cy + 13, 68, 13);
+ctx.fillStyle = "#fef08a";
+ctx.font = "800 8px sans-serif";
+ctx.fillText(`🆘 ПЛЕН (${hostageEvent.turnsLeft}х)`, cx, cy + 22);
+}
+});
+
+empFloats.forEach(f => {
+ctx.fillStyle = f.color;
+ctx.globalAlpha = Math.max(0, f.life);
+ctx.font = "900 14px system-ui, sans-serif";
+ctx.textAlign = "center";
+ctx.fillText(f.text, f.x * W / 100, f.y * H / 100);
+ctx.globalAlpha = 1;
+});
+
+ctx.restore();
+updateTopBar();
+}
+function _oldSvgTrash() {
+if (false) {
+/*
+iconst line = document.createElementNS("http://www.w3.org/2000/svg", "line");
 line.setAttribute("x1", d.x + "%"); line.setAttribute("y1", d.y + "%");
 line.setAttribute("x2", t.x + "%"); line.setAttribute("y2", t.y + "%");
 const isBridge = (d.x < 68 && t.x > 68) || (d.x > 68 && t.x < 68);
@@ -1236,11 +1457,8 @@ if (hostageEvent && hostageEvent.targetId === d.id && d.owner === 1) {
 el.classList.add("hostage-alert");
 inner += `<div class="hostage-tag">🆘 ЗАЛОЖНИКИ (${hostageEvent.turnsLeft}х)</div>`;
 }
-el.innerHTML = inner;
-el.onclick = () => onNodeClick(d.id, el);
-map.appendChild(el);
-});
-updateTopBar();
+*/
+}
 }
 function onNodeClick(id, el) {
 if (gameOver) return;
@@ -1391,10 +1609,7 @@ to.owner = from.owner;
 to.draftedThisTurn = false;
 to.fortified = false;
 from.army = 1;
-if (targetEl) {
-targetEl.classList.add("flash-gold");
-setTimeout(() => targetEl.classList.remove("flash-gold"), 500);
-}
+triggerProvFlash(to, "#facc15");
 playSound('capture');
 if (wasPlayerAttack) {
 const gain = 35;
@@ -1427,11 +1642,8 @@ adjustMorale("player", -25, "падение столицы");
 const defenderLoss = Math.min(to.army - 1, Math.max(1, Math.ceil((effectiveAttack / defenderMult) * 0.7)));
 to.army = Math.max(1, to.army - defenderLoss);
 from.army = 1;
-if (targetEl) {
-targetEl.classList.add("flash-red");
-setTimeout(() => targetEl.classList.remove("flash-red"), 400);
-if (wasPlayerAttack) showFloatingText(targetEl, `-${troopsSent}`, "#ef4444");
-}
+triggerProvFlash(to, "#ef4444");
+if (wasPlayerAttack) showFloatingText(to, `-${troopsSent}`, "#ef4444");
 playSound('lose');
 if (wasPlayerAttack) {
 setStatus(`Атака на ${to.name} отбита! Твои потери: ${troopsSent}, враг потерял: ${defenderLoss}.`);
@@ -2509,6 +2721,68 @@ ctx.beginPath(); ctx.arc(20 + i * 24, 20, 8, 0, Math.PI * 2); ctx.fill();
 shooterAnimId = requestAnimationFrame(shooterLoop);
 }
 
+function setupEmpireMapControls() {
+const canvas = document.getElementById("empireCanvas");
+let dragging = false, moved = false, startX = 0, startY = 0, origX = 0, origY = 0;
+
+canvas.addEventListener("pointerdown", e => {
+dragging = true; moved = false;
+startX = e.clientX; startY = e.clientY;
+origX = empCam.x; origY = empCam.y;
+canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", e => {
+if (!dragging) return;
+const dx = e.clientX - startX, dy = e.clientY - startY;
+if (Math.hypot(dx, dy) > 6) moved = true;
+if (moved) {
+empCam.x = Math.max(-180, Math.min(180, origX + dx));
+empCam.y = Math.max(-180, Math.min(180, origY + dy));
+render();
+}
+});
+canvas.addEventListener("pointerup", e => {
+if (!dragging) return;
+dragging = false;
+if (!moved) {
+const { px, py } = screenToMapPct(e.clientX, e.clientY);
+let hit = null;
+for (const d of districts) {
+if (PROV_POLYS[d.id] && pointInPoly(px, py, PROV_POLYS[d.id])) { hit = d; break; }
+}
+if (!hit) {
+let bestD = 12;
+districts.forEach(d => {
+const dist = Math.hypot(d.x - px, d.y - py);
+if (dist < bestD) { bestD = dist; hit = d; }
+});
+}
+if (hit) onNodeClick(hit.id, hit);
+}
+});
+canvas.addEventListener("wheel", e => {
+e.preventDefault();
+zoomEmpireMap(e.deltaY < 0 ? 0.15 : -0.15);
+}, { passive: false });
+
+setInterval(() => {
+let dirty = false;
+for (let i = empFloats.length - 1; i >= 0; i--) {
+empFloats[i].y -= 0.45;
+empFloats[i].life -= 0.05;
+if (empFloats[i].life <= 0) empFloats.splice(i, 1);
+dirty = true;
+}
+for (let i = empEffects.length - 1; i >= 0; i--) {
+empEffects[i].life -= 0.08;
+if (empEffects[i].life <= 0) empEffects.splice(i, 1);
+dirty = true;
+}
+if (dirty) render();
+}, 40);
+window.addEventListener("resize", render);
+}
+setupEmpireMapControls();
 setupShooterControls();
 document.getElementById("btnSound").innerText = soundEnabled ? "🔊" : "🔇";
 setInterval(roamCat, 5000);
