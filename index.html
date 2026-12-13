@@ -239,6 +239,11 @@ overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12
 .msg-ai { background: #7f1d1d; padding: 6px 9px; border-radius: 10px 10px 10px 2px; align-self: flex-start; max-width: 85%; }
 .msg-ai.action { border: 1px solid #facc15; box-shadow: 0 0 8px rgba(250, 204, 21, 0.3); }
 .msg-me { background: #1d4ed8; padding: 6px 9px; border-radius: 10px 10px 2px 10px; align-self: flex-end; max-width: 85%; }
+.ai-input-row { display: flex; gap: 6px; }
+.ai-input {
+flex: 1; background: #0f172a; border: 1px solid #c084fc; border-radius: 8px;
+padding: 8px 10px; color: #fff; font-size: 12px; user-select: text;
+}
 .reply-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .reply-btn {
 background: #334155; border: 1px solid #475569; color: #f8fafc;
@@ -386,6 +391,7 @@ box-shadow: 0 0 25px rgba(239, 68, 68, 0.45);
 <div class="top-bar">
 <div class="stats-group">
 <div class="badge" id="turnText">Ход 1</div>
+<div class="badge" id="envBadge" style="background:#0f172a; border:1px solid #475569;" onclick="showEnvDetails()" title="Сезон и время суток">🌸 Весна • ☀️ День</div>
 <div class="money-badge" id="moneyText">💰 100</div>
 <div class="badge morale-badge morale-mid" id="moraleBadge" onclick="showMoraleDetails()" title="Мораль и множители">🔥 50%</div>
 <div class="diff-badge" id="diffBadge" onclick="openDiffModal()" title="Сменить сложность ИИ">⚔️ Средний</div>
@@ -563,6 +569,10 @@ box-shadow: 0 0 25px rgba(239, 68, 68, 0.45);
 <button class="close-btn" onclick="closeModal('chatModal')">✕</button>
 </div>
 <div class="chat-history" id="chatHistory"></div>
+<div class="ai-input-row" id="aiInputRow">
+<input class="ai-input" id="aiChatInput" maxlength="140" placeholder="Написать Генералу напрямую..." onkeydown="if(event.key==='Enter') sendFreeMessage()">
+<button class="action-btn" style="background:#9333ea;" onclick="sendFreeMessage()">➤</button>
+</div>
 <div class="reply-grid">
 <button class="reply-btn" onclick="sendReply('Сдавайся, Заволжье наше!')">🏳️ Сдавайся!</button>
 <button class="reply-btn" onclick="sendReply('Мосты и переправы под нашим контролем!')">🌉 Мосты под контролем</button>
@@ -761,7 +771,11 @@ hostageChance:0.42, airstrikeChance:0.18, startBonus:5 },
 impossible: { id:"impossible", icon:"💀", label:"Невозможный", color:"#f87171",
 desc:"Беспощадный стратег: стягивает все резервы в прорыв, арт-удары и +3 бойца/ход.",
 attackChance:1.0, smartTargeting:true, reinforceFront:true, bonusTroops:3,
-hostageChance:0.55, airstrikeChance:0.30, startBonus:10 }
+hostageChance:0.55, airstrikeChance:0.30, startBonus:10 },
+llm: { id:"llm", icon:"🧠", label:"Модель (ИИ)", color:"#c084fc",
+desc:"Каркас под нейросеть: ИИ-агент анализирует карту, пишет в чат и отдаёт приказы через интерпретатор.",
+attackChance:1.0, smartTargeting:true, reinforceFront:true, bonusTroops:1,
+hostageChance:0.25, airstrikeChance:0.10, startBonus:3 }
 };
 let currentDiff = localStorage.getItem("uly_ai_diff") || "medium";
 if (!AI_DIFFICULTIES[currentDiff]) currentDiff = "medium";
@@ -892,7 +906,31 @@ function closeModal(id) { document.getElementById(id).style.display = "none"; }
 function setStatus(txt) {
 document.getElementById("statusText").innerText = txt;
 }
+function getEnvState() {
+  const seasons = [
+    { id: "spring", icon: "🌸", name: "Весна", desc: "Обычные погодные условия." },
+    { id: "summer", icon: "☀️", name: "Лето", desc: "Урожай и торговля: +20% к доходу монет за ход." },
+    { id: "autumn", icon: "🍂", name: "Осень", desc: "Распутица: защита всех районов +10%." },
+    { id: "winter", icon: "❄️", name: "Зима", desc: "Морозы: атака всех армий -10%." }
+  ];
+  const sIdx = Math.floor((turn - 1) / 4) % 4;
+  const isNight = (turn % 2 === 0);
+  return {
+    season: seasons[sIdx].id,
+    seasonObj: seasons[sIdx],
+    isNight: isNight,
+    timeIcon: isNight ? "🌙" : "☀️",
+    timeName: isNight ? "Ночь" : "День"
+  };
+}
+function showEnvDetails() {
+  const env = getEnvState();
+  setStatus(`${env.seasonObj.icon} ${env.seasonObj.name} (${env.timeIcon} ${env.timeName}): ${env.seasonObj.desc}`);
+}
 function updateTopBar() {
+const env = getEnvState();
+const envBadge = document.getElementById("envBadge");
+if (envBadge) envBadge.innerText = `${env.seasonObj.icon} ${env.seasonObj.name} • ${env.timeIcon}`;
 document.getElementById("turnText").innerText = peaceMode ? `Мир (${turn})` : `Ход ${turn}`;
 document.getElementById("moneyText").innerText = "💰 " + money;
 updateMoraleBadge();
@@ -1424,6 +1462,37 @@ ctx.fillText(f.text, f.x * W / 100, f.y * H / 100);
 ctx.globalAlpha = 1;
 });
 
+const env = getEnvState();
+if (env.season === "winter") {
+  ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+  for (let i = 0; i < 45; i++) {
+    const sx = ((i * 73 + turn * 19) % 100) * W / 100;
+    const sy = ((i * 41 + turn * 31) % 100) * H / 100;
+    ctx.beginPath(); ctx.arc(sx, sy, 1.8, 0, Math.PI * 2); ctx.fill();
+  }
+} else if (env.season === "autumn") {
+  ctx.strokeStyle = "rgba(147, 197, 253, 0.35)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 35; i++) {
+    const rx = ((i * 59 + turn * 23) % 100) * W / 100;
+    const ry = ((i * 37 + turn * 29) % 100) * H / 100;
+    ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 10); ctx.stroke();
+  }
+}
+
+if (env.isNight) {
+  ctx.fillStyle = "rgba(2, 6, 23, 0.42)";
+  ctx.fillRect(0, 0, W, H);
+  districts.forEach(d => {
+    const lx = d.x * W / 100, ly = d.y * H / 100;
+    const grad = ctx.createRadialGradient(lx, ly, 2, lx, ly, d.id === 4 ? 38 : 22);
+    grad.addColorStop(0, "rgba(253, 224, 71, 0.35)");
+    grad.addColorStop(1, "rgba(253, 224, 71, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(lx, ly, d.id === 4 ? 38 : 22, 0, Math.PI * 2); ctx.fill();
+  });
+}
+
 ctx.restore();
 updateTopBar();
 }
@@ -1681,7 +1750,7 @@ const n = getDistrict(id);
 return n && n.owner !== 2;
 });
 }
-function endTurn() {
+async function endTurn() {
 if (gameOver) return;
 selectedId = null;
 if (!playerMovedThisTurn && turn > 1) {
@@ -1693,6 +1762,14 @@ districts.forEach(d => d.draftedThisTurn = false);
 const cfg = AI_DIFFICULTIES[currentDiff];
 currentTurnAiMoraleMult = getMoraleMultiplier(aiMorale);
 if (!peaceMode) {
+let aiHandledByModel = false;
+if (currentDiff === "llm") {
+setStatus("🧠 Модель Генерала анализирует карту...");
+const ctx = buildAiContext();
+const rawJson = await callAiModelStub(ctx);
+aiHandledByModel = executeAiDecision(rawJson);
+}
+if (!aiHandledByModel) {
 if (cfg.reinforceFront) {
 const rearNodes = districts.filter(d => d.owner === 2 && d.army > 2 && !isFrontlineAI(d));
 rearNodes.forEach(rear => {
@@ -1732,6 +1809,7 @@ moveOrAttack(ai.id, bestTarget.id, null);
 }
 }
 });
+}
 if (cfg.airstrikeChance > 0 && turn >= 3 && Math.random() < cfg.airstrikeChance) {
 const strongPlayerDists = districts.filter(d => d.owner === 1 && d.army >= 6);
 if (strongPlayerDists.length > 0) {
@@ -2129,6 +2207,143 @@ if (typeof chosen.action === "function") chosen.action();
 render();
 setTimeout(() => addAiMessage(chosen.text, typeof chosen.action === "function"), 350);
 }
+
+// === КАРКАС ДЛЯ НЕЙРОСЕТИ (ГЛАЗА + ИНТЕРПРЕТАТОР + ЗАГЛУШКА API) ===
+let aiThinking = false;
+
+// 1. «Глаза»: собираем состояние карты, разрешённые ходы и историю чата
+function buildAiContext(userText = "") {
+const validMoves = [];
+districts.forEach(d => {
+if (d.owner === 2 && d.army > 1) {
+d.linksArr.forEach(toId => {
+const t = getDistrict(toId);
+if (t) validMoves.push({ from: d.id, fromName: d.name, army: d.army, to: t.id, toName: t.name, toOwner: t.owner, toArmy: t.army });
+});
+}
+});
+return {
+turn,
+playerName,
+playerMoney: money,
+morale: { player: playerMorale, ai: aiMorale },
+districts: districts.map(d => ({
+id: d.id, name: d.name, owner: d.owner, army: d.army, fortified: d.fortified, links: d.linksArr
+})),
+validMoves,
+recentChat: chatMessages.slice(-6),
+userMessage: userText
+};
+}
+
+// 2. «Интерпретатор»: разбираем JSON от нейросети, проверяем правила и двигаем войска
+function executeAiDecision(rawResponse) {
+try {
+const match = rawResponse.match(/\{[\s\S]*\}/);
+if (!match) return false;
+const cmd = JSON.parse(match[0]);
+
+let executedAnyMove = false;
+if (Array.isArray(cmd.moves)) {
+cmd.moves.forEach(m => {
+const from = getDistrict(Number(m.from));
+const to = getDistrict(Number(m.to));
+if (from && from.owner === 2 && from.army > 1 && to && from.linksArr.includes(to.id)) {
+moveOrAttack(from.id, to.id, null);
+executedAnyMove = true;
+}
+});
+}
+if (typeof cmd.chat === "string" && cmd.chat.trim()) {
+addAiMessage(`🧠 ${cmd.chat.trim()}`, executedAnyMove);
+}
+return executedAnyMove;
+} catch (e) {
+console.warn("Ошибка интерпретатора ИИ:", e);
+return false;
+}
+}
+
+// 3. «Мозг нейросети»: реальный запрос к бесплатному API + страховка
+async function callAiModelStub(context) {
+const mapSummary = context.districts.map(d =>
+`id:${d.id} ${d.name} (влад:${d.owner===1?'Игрок':d.owner===2?'Ты':'Нейтрал'}, армия:${d.army}${d.fortified?', щит':''})`
+).join("; ");
+
+const movesList = context.validMoves.map(m =>
+`${m.from}->${m.to} (${m.fromName}[${m.army}] -> ${m.toName}[${m.toArmy}])`
+).join(", ") || "нет ходов";
+
+const chatHist = context.recentChat.map(m =>
+`${m.sender==='me'?'Игрок':'Ты'}: ${m.text}`
+).join(" | ");
+
+const isChatOnly = Boolean(context.userMessage);
+const systemPrompt = `Ты Генерал Заволжья (владелец 2) в стратегии про Ульяновскую область. Против тебя играет ${context.playerName}. Отвечай строго на русском, коротко (1-2 предложения), харизматично, ворчливо и с юмором. Учитывай историю чата и обстановку на карте. Возвращай ответ СТРОГО в формате JSON без markdown и лишнего текста: {"thought":"краткая мысль","moves":[{"from":id,"to":id}],"chat":"твоя реплика игроку"}`;
+
+const userPrompt = isChatOnly
+? `Ход ${context.turn}. Карта: ${mapSummary}. История чата: ${chatHist}. Игрок написал тебе: "${context.userMessage}". Ответь ему в поле "chat", а массив "moves" оставь пустым [].`
+: `Ход ${context.turn}. Мораль твоя:${context.morale.ai}, игрока:${context.morale.player}. Карта: ${mapSummary}. Разрешённые ходы: ${movesList}. История чата: ${chatHist}. Выбери 1 или 2 лучших хода (атакуй слабых или перебрасывай войска на фронт) в массив "moves" и прокомментируй свой манёвр в "chat".`;
+
+try {
+const ctrl = new AbortController();
+const timer = setTimeout(() => ctrl.abort(), 8500);
+const res = await fetch("https://pollinations.ai", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+messages: [
+{ role: "system", content: systemPrompt },
+{ role: "user", content: userPrompt }
+],
+model: "openai",
+seed: Math.floor(Math.random() * 100000)
+}),
+signal: ctrl.signal
+});
+clearTimeout(timer);
+const raw = await res.text();
+if (raw && raw.includes("{") && !raw.startsWith("<!DOCTYPE")) {
+return raw;
+}
+throw new Error("Empty or HTML response");
+} catch (e) {
+let chosenMove = null;
+if (!isChatOnly && context.validMoves.length > 0) {
+const attacks = context.validMoves.filter(m => m.toOwner !== 2 && m.army - 1 > m.toArmy);
+chosenMove = attacks.length > 0 ? attacks[0] : context.validMoves[0];
+}
+return JSON.stringify({
+thought: "Резервный канал связи.",
+moves: chosenMove ? [{ from: chosenMove.from, to: chosenMove.to }] : [],
+chat: isChatOnly
+? `(Помехи на линии) Повтори погромче, ${context.playerName}, связь барахлит!`
+: (chosenMove ? `Перебрасываю силы из «${chosenMove.fromName}» в «${chosenMove.toName}»!` : `Держим оборону Заволжья!`)
+});
+}
+}
+
+// Отправка свободного текста из рации
+async function sendFreeMessage() {
+if (aiThinking) return;
+const input = document.getElementById("aiChatInput");
+const text = input.value.trim();
+if (!text) return;
+input.value = "";
+chatMessages.push({ sender: "me", text });
+renderChat();
+
+if (currentDiff === "llm") {
+aiThinking = true;
+const ctx = buildAiContext(text);
+const raw = await callAiModelStub(ctx);
+const cmd = JSON.parse(raw);
+if (cmd.chat) addAiMessage(`🧠 ${cmd.chat}`);
+aiThinking = false;
+} else {
+sendReply(text);
+}
+}
 function usePromo() {
 const input = document.getElementById("promoInput");
 const code = input.value.trim().toUpperCase();
@@ -2350,7 +2565,8 @@ harmless: `Ладно, ${playerName}, сегодня я добрый — про�
 easy: `Не расслабляйся, ${playerName}, я всё равно буду поглядывать за мостами!`,
 medium: `Теперь повоюем по-настоящему, ${playerName}!`,
 hardcore: `Внимание всем дивизиям! Режим ХАРДКОР! ${playerName}, держись!`,
-impossible: `ТЫ САМ ЭТОГО ЗАХОТЕЛ, ${playerName}! Включаю режим НЕВОЗМОЖНЫЙ — пощады не будет!`
+impossible: `ТЫ САМ ЭТОГО ЗАХОТЕЛ, ${playerName}! Включаю режим НЕВОЗМОЖНЫЙ — пощады не будет!`,
+llm: `Режим «Модель» активирован, ${playerName}! Мои нейроны прогреты и готовы к бою!`
 };
 addAiMessage(quotes[diffId]);
 saveGame();
