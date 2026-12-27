@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Ulyanovsk.V8.2 (Public)</title>
+<title>Ulyanovsk.V8.3 (Public)</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
 <style>
 * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
 body {
@@ -90,16 +92,6 @@ background: rgba(15, 23, 42, 0.9); border: 1.5px solid #475569;
 color: #f8fafc; font-weight: 900; font-size: 16px; cursor: pointer;
 }
 .zoom-btn:active { background: #334155; }
-svg.lines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-.volga {
-position: absolute; left: 68%; top: -5%; width: 6%; height: 110%;
-background: rgba(14, 165, 233, 0.25); border-left: 2px dashed #38bdf8; border-right: 2px dashed #38bdf8;
-transform: rotate(7deg); pointer-events: none; z-index: 0;
-}
-.volga-label {
-position: absolute; left: 69.2%; top: 44%; color: #38bdf8; font-size: 10px;
-font-weight: bold; writing-mode: vertical-rl; letter-spacing: 3px; opacity: 0.8; z-index: 0; pointer-events: none;
-}
 .easter-rock {
 position: absolute; right: 6px; top: 6px; font-size: 16px; opacity: 0.6;
 cursor: pointer; z-index: 15; padding: 4px;
@@ -116,46 +108,6 @@ transition: left 3.2s ease-in-out, top 3.2s ease-in-out;
 .cat-widget:active { transform: scale(0.92); }
 .cat-emoji { font-size: 20px; }
 .cat-speech { font-size: 10px; color: #fde68a; max-width: 115px; line-height: 1.15; font-weight: 600; }
-.node {
-position: absolute; transform: translate(-50%, -50%);
-width: 21%; min-width: 68px; max-width: 102px;
-padding: 5px 3px; border-radius: 10px; text-align: center;
-border: 2px solid rgba(255,255,255,0.25);
-box-shadow: 0 3px 6px rgba(0,0,0,0.45);
-cursor: pointer; z-index: 5; transition: transform 0.15s, box-shadow 0.15s;
-}
-.node.village { border-radius: 16px; border-style: dotted; min-width: 64px; max-width: 92px; padding: 4px 2px; }
-.node.owner-0 { background: #475569; color: #f1f5f9; }
-.node.owner-1 { background: #2563eb; border-color: #93c5fd; }
-.node.owner-2 { background: #dc2626; border-color: #fca5a5; }
-.node.selected { outline: 3px solid #facc15; z-index: 12; transform: translate(-50%, -50%) scale(1.07); }
-.node.target { outline: 3px dashed #4ade80; z-index: 10; }
-.node.flash-red { animation: flashRed 0.4s ease-out; }
-.node.flash-gold { animation: flashGold 0.5s ease-out; }
-@keyframes flashRed { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 100% { box-shadow: 0 0 20px 10px rgba(239, 68, 68, 0); } }
-@keyframes flashGold { 0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); } 100% { box-shadow: 0 0 20px 10px rgba(250, 204, 21, 0); } }
-.d-name { font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.d-army { font-size: 13px; font-weight: 800; margin-top: 1px; }
-.node.hostage-alert {
-border-color: #facc15 !important;
-box-shadow: 0 0 14px rgba(250, 204, 21, 0.85) !important;
-animation: pulseHostage 0.9s infinite alternate;
-}
-@keyframes pulseHostage {
-0% { transform: translate(-50%, -50%) scale(1); }
-100% { transform: translate(-50%, -50%) scale(1.09); }
-}
-.hostage-tag {
-font-size: 9px; font-weight: 900; color: #fef08a;
-background: #991b1b; border-radius: 4px; padding: 1px 4px; margin-top: 2px;
-}
-.floating-text {
-position: absolute; left: 50%; top: 0; transform: translateX(-50%);
-font-size: 14px; font-weight: 900; pointer-events: none; z-index: 20;
-animation: floatUp 1.2s ease-out forwards; white-space: nowrap;
-text-shadow: 0 2px 4px rgba(0,0,0,0.8);
-}
-@keyframes floatUp { 0% { opacity: 1; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(-35px); } }
 .chat-preview {
 background: #1e293b; border: 1px solid #334155; border-radius: 8px;
 padding: 5px 9px; margin-top: 5px; font-size: 11px; color: #cbd5e1;
@@ -276,34 +228,11 @@ border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor
 }
 .spec-map {
 position: relative; flex: 1;
-background: radial-gradient(circle at center, #1c2836 0%, #0b121e 100%);
+background: #0b121e;
 border-radius: 14px; border: 2px solid #ef4444; overflow: hidden;
+touch-action: none;
 }
-.spec-rail {
-position: absolute; left: 0; top: 18%; width: 100%; height: 14px;
-background: repeating-linear-gradient(90deg, #475569 0 6px, transparent 6px 14px);
-border-top: 2px solid #94a3b8; border-bottom: 2px solid #94a3b8;
-opacity: 0.45; pointer-events: none; z-index: 0;
-}
-.spec-rail-label {
-position: absolute; left: 8px; top: calc(18% - 14px); font-size: 9px;
-font-weight: 800; color: #94a3b8; letter-spacing: 1px; pointer-events: none;
-}
-.spec-node {
-position: absolute; transform: translate(-50%, -50%);
-width: 26%; min-width: 82px; max-width: 118px;
-padding: 5px 4px; border-radius: 10px; text-align: center;
-border: 2px solid rgba(255,255,255,0.28);
-box-shadow: 0 3px 8px rgba(0,0,0,0.6);
-cursor: pointer; z-index: 5;
-}
-.spec-node.owner-0 { background: #475569; color: #f1f5f9; }
-.spec-node.owner-1 { background: #2563eb; border-color: #93c5fd; }
-.spec-node.owner-2 { background: #dc2626; border-color: #fca5a5; }
-.spec-node.selected { outline: 3px solid #facc15; z-index: 12; transform: translate(-50%, -50%) scale(1.07); }
-.spec-node.target { outline: 3px dashed #4ade80; z-index: 10; }
-.spec-node.tower { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.45); }
-.spec-sub { font-size: 8px; color: #fde047; font-weight: 700; }
+#specCanvas { display: block; width: 100%; height: 100%; cursor: pointer; }
 .hostage-box {
 background: linear-gradient(160deg, #450a0a, #0f172a);
 border: 2px solid #f59e0b; border-radius: 18px;
@@ -440,7 +369,7 @@ box-shadow: 0 0 25px rgba(239, 68, 68, 0.45);
 </div>
 <div class="modal-bg" id="nameModal" style="display:flex;">
 <div class="start-box">
-<div style="font-size:11px; font-weight:800; color:#38bdf8; letter-spacing:1px;">ULYANOVSK.V8.2 (PUBLIC)</div>
+<div style="font-size:11px; font-weight:800; color:#38bdf8; letter-spacing:1px;">ULYANOVSK.V8.3 (PUBLIC)</div>
 <div style="font-size:19px; font-weight:900; color:#f8fafc;">🎖️ Представься штабу!</div>
 <div style="font-size:12px; color:#cbd5e1;">Вражеский Генерал Заволжья, кот Барсик и телеэфир будут обращаться к тебе по имени.</div>
 <input class="name-input" id="playerNameInput" maxlength="16" placeholder="Введи имя или позывной...">
@@ -453,6 +382,7 @@ box-shadow: 0 0 25px rgba(239, 68, 68, 0.45);
 <div id="startDiffRow" style="display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-top:2px;"></div>
 <button id="btnContinue" class="action-btn" style="background:#0891b2; padding:12px; font-size:14px; margin-top:4px; display:none;" onclick="loadGameAndStart()">▶️ Продолжить игру</button>
 <button class="action-btn" style="background:#10b981; padding:12px; font-size:14px; margin-top:4px;" onclick="confirmPlayerName()">🚀 В БОЙ ЗА ОБЛАСТЬ!</button>
+<button id="btnPatchCheck" class="action-btn" style="background:#334155; border:1px solid #475569; padding:8px; font-size:12px; margin-top:2px;" onclick="checkAppPatch()">🔄 Проверить патч (V8.3)</button>
 </div>
 </div>
 <div class="modal-bg" id="districtActionModal">
@@ -659,9 +589,7 @@ box-shadow: 0 0 25px rgba(239, 68, 68, 0.45);
 Зачисти город от красных диверсантов!
 </div>
 <div class="spec-map" id="specMap">
-<div class="spec-rail"></div>
-<div class="spec-rail-label">Ж/Д МАГИСТРАЛЬ УЛЬЯНОВСКА</div>
-<svg class="lines" id="specLinesSvg"></svg>
+<canvas id="specCanvas"></canvas>
 </div>
 <div class="bottom-bar">
 <button class="btn-end" style="background:#ef4444;" onclick="endSpecTurn()">ЗАВЕРШИТЬ ШТУРМ (ХОД) ➔</button>
@@ -745,6 +673,8 @@ let specSelectedId = null;
 let specTurn = 1;
 let specWon = false;
 let specLost = false;
+let specFloats = [];
+let specEffects = [];
 let catAttackChance = 0.01;
 let shooterState = null;
 let shooterAnimId = null;
@@ -883,20 +813,34 @@ function getTvPrograms() {
 return [
 { tag:"📺 НОВОСТИ", cls:"", items:[
 `СРОЧНО: Командир ${playerName} развернул штаб! На мостах через Волгу замечено движение техники!`,
-"ПОГОДА: Над Волгой ясное небо, ветра нет — мосты открыты.",
+"ПОГОДА: Над Волгой переменная облачность — проверяйте сезон в верхней панели, погода влияет на бой!",
 `ЭКОНОМИКА: Завод УАЗ выпустил новую партию внедорожников для армии бойца ${playerName}.`,
-"СВОДКА: В Вешкаймском и Инзенском районах местные жители угощают бойцов пирогами."
+"СВОДКА: В Вешкаймском и Инзенском районах местные жители угощают бойцов горячими пирогами.",
+"КУЛЬТУРА: В Ульяновске у памятника букве «Ё» замечены британские туристы — они до сих пор пытаются произнести слово «взбзднул».",
+"ТРАНСПОРТ: На Президентском мосту пробка — колонна с тушёнкой не пропустила кортеж Генерала Заволжья.",
+`РЕЙТИНГ: Популярность командира ${playerName} выросла на 100 пудов — то есть ровно на 1638 килограммов!`,
+"ПРОИСШЕСТВИЯ: В Сенгилеевском районе рыбаки выловили щуку, но английский переводчик случайно прочитал табличку неправильно.",
+"НАУКА: Учёные УлГУ подтвердили, что летом казна пополняется на 20% быстрее, а зимой войска атакуют на 10% слабее."
 ]},
 { tag:"🎬 МУЛЬТ-ТВ", cls:"toon", items:[
 "«Маша и Медведь»: Маша залезла в штабной танк, нажала красную кнопку и уехала за малиной в Кузоватовский район! Мишка в шоке бежит следом с аптечкой.",
 "«Ну, погоди!»: Волк на трофейном мотоцикле «Урал» гонится за Зайцем по Императорскому мосту через Волгу. Заяц успел поднять шлагбаум!",
 "«Простоквашино»: Кот Матроскин открыл ферму в Карсунском районе и продаёт молоко обеим армиям. Шарик вместо фоторужья нашёл бинокль!",
-"«Смешарики»: Пин собрал из старого трактора шагоход для обороны Майнского района, а Крош уже испытывает его на кочках."
+"«Смешарики»: Пин собрал из старого трактора шагоход для обороны Майнского района, а Крош уже испытывает его на кочках.",
+"«Фиксики»: Нолик и Симка починили рацию в штабе Ульяновска — теперь Генерал Заволжья слышит каждый ваш чих!",
+"«Три богатыря»: Алёша Попович перепутал берега Волги и случайно занял Чердаклинский район. Конь Юлий требует 300 монет за консультацию.",
+"«Винни-Пух»: Винни и Пятачок пытаются на воздушном шарике перелететь в Заволжье под видом тучки, но пчёлы ПВО уже начеку.",
+"«Лунтик»: Лунтик упал с Луны прямо в Барышский район и теперь мирит синих и красных бойцов малиновым вареньем.",
+"«Бременские музыканты»: Трубадур и компания дают концерт на площади в Ульяновске — мораль наших бойцов растёт на глазах!"
 ]},
 { tag:"🐾 КОТ-ТВ", cls:"cat", items:[
 `МУР-НОВОСТИ: Штабной кот Барсик и ${playerName} признаны лучшим дуэтом Ульяновской области!`,
 "СОВЕТ ДНЯ: Если погладить кота 7 раз подряд — в казне волшебным образом появятся монеты.",
-"РЕПОРТАЖ: Кот Барсик перехватил вражескую сосиску на границе с Мелекесским районом."
+"РЕПОРТАЖ: Кот Барсик перехватил вражескую сосиску на границе с Мелекесским районом.",
+"СЕНСАЦИЯ: С вероятностью 1% Барсик может в одиночку ворваться в штаб врага и вынести 10 000 монет!",
+"ДИЕТА: После банки Вискаса Барсик становится в два раза пушистее и приводит с улицы 12 суровых дворовых котов-бойцов.",
+"ИНТЕРВЬЮ: На вопрос «Когда закончится война?» Барсик зевнул, потянулся и лёг спать на карту Сенгилеевского района.",
+"МОДА: Барсик примерил фуражку командира — теперь даже Генерал Заволжья отдаёт ему честь при встрече!"
 ]}
 ];
 }
@@ -1664,9 +1608,12 @@ if (troopsSent <= 0) return;
 const wasPlayerAttack = (from.owner === 1);
 const wasAiAttack = (from.owner === 2);
 if (wasPlayerAttack) playerMovedThisTurn = true;
-const attackerMult = (from.owner === 1) ? getMoraleMultiplier(playerMorale) : currentTurnAiMoraleMult;
-const defenderMult = (to.owner === 1) ? getMoraleMultiplier(playerMorale)
-: (to.owner === 2) ? currentTurnAiMoraleMult : 1.0;
+const env = getEnvState();
+const winterAtkMult = (env.season === "winter") ? 0.9 : 1.0;
+const autumnDefMult = (env.season === "autumn") ? 1.1 : 1.0;
+const attackerMult = ((from.owner === 1) ? getMoraleMultiplier(playerMorale) : currentTurnAiMoraleMult) * winterAtkMult;
+const defenderMult = ((to.owner === 1) ? getMoraleMultiplier(playerMorale)
+: (to.owner === 2) ? currentTurnAiMoraleMult : 1.0) * autumnDefMult;
 const defBonus = to.fortified ? 1.2 : 1.0;
 const effectiveAttack = troopsSent * attackerMult;
 const effectiveDefense = (to.army * defBonus) * defenderMult;
@@ -1831,7 +1778,9 @@ districts.forEach(d => {
 if (d.owner === 1) { d.army += (d.isVillage ? 1 : 2); playerTerritories++; }
 else if (d.owner === 2) { d.army += (d.isVillage ? 1 : 2) + cfg.bonusTroops; }
 });
-const income = 25 + playerTerritories * 10;
+const envTurn = getEnvState();
+const baseIncome = 25 + playerTerritories * 10;
+const income = (envTurn.season === "summer") ? Math.round(baseIncome * 1.2) : baseIncome;
 addMoney(income);
 turn++;
 if (catSleepTurns > 0) {
@@ -2611,11 +2560,41 @@ document.getElementById("specStatusText").innerText = txt;
 document.getElementById("specTurnText").innerText = `Ход спецоперации: ${specTurn}`;
 }
 function getSpecNode(id) { return specNodes.find(n => n.id === id); }
+const SPEC_POLYS = {
+1: [[6, 6], [38, 6], [36, 36], [6, 36]],
+2: [[40, 6], [70, 6], [68, 32], [38, 32]],
+3: [[6, 38], [35, 38], [33, 66], [6, 66]],
+4: [[36, 34], [66, 34], [64, 62], [35, 62]],
+5: [[70, 14], [95, 14], [95, 52], [67, 52]],
+6: [[12, 68], [54, 68], [54, 94], [12, 94]],
+7: [[57, 56], [95, 56], [95, 94], [57, 94]]
+};
+
 function renderSpecMap() {
-const map = document.getElementById("specMap");
-const svg = document.getElementById("specLinesSvg");
-document.querySelectorAll(".spec-node").forEach(el => el.remove());
-svg.innerHTML = "";
+const canvas = document.getElementById("specCanvas");
+if (!canvas) return;
+const wrap = canvas.parentElement;
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+if (canvas.width !== Math.floor(wrap.clientWidth * dpr) || canvas.height !== Math.floor(wrap.clientHeight * dpr)) {
+canvas.width = Math.floor(wrap.clientWidth * dpr);
+canvas.height = Math.floor(wrap.clientHeight * dpr);
+}
+const W = wrap.clientWidth, H = wrap.clientHeight;
+const ctx = canvas.getContext("2d");
+ctx.save();
+ctx.scale(dpr, dpr);
+
+ctx.fillStyle = "#0b121e";
+ctx.fillRect(0, 0, W, H);
+ctx.strokeStyle = "rgba(239, 68, 68, 0.08)";
+ctx.lineWidth = 1;
+for (let gx = 0; gx <= 100; gx += 5) {
+ctx.beginPath(); ctx.moveTo(gx * W / 100, 0); ctx.lineTo(gx * W / 100, H); ctx.stroke();
+}
+for (let gy = 0; gy <= 100; gy += 5) {
+ctx.beginPath(); ctx.moveTo(0, gy * H / 100); ctx.lineTo(W, gy * H / 100); ctx.stroke();
+}
+if (false) {
 specNodes.forEach(n => {
 n.links.forEach(targetId => {
 if (n.id < targetId) {
@@ -2630,6 +2609,7 @@ svg.appendChild(line);
 }
 });
 });
+}
 const sel = specSelectedId !== null ? getSpecNode(specSelectedId) : null;
 if (specSelectedId !== null && (!sel || sel.owner !== 1 || sel.army <= 1)) {
 specSelectedId = null;
@@ -2642,9 +2622,132 @@ if (n.id === specSelectedId) el.classList.add("selected");
 if (validTargets.includes(n.id)) el.classList.add("target");
 el.style.left = n.x + "%"; el.style.top = n.y + "%";
 const subHtml = n.sub ? `<div class="spec-sub">${n.sub}</div>` : "";
+if (false) {
 el.innerHTML = `<div class="d-name">${n.name}</div>${subHtml}<div class="d-army">⚔️ ${n.army}</div>`;
-el.onclick = () => onSpecNodeClick(n.id);
-map.appendChild(el);
+}
+});
+
+specNodes.forEach(n => {
+const poly = SPEC_POLYS[n.id];
+if (!poly) return;
+ctx.beginPath();
+poly.forEach((pt, idx) => {
+const vx = pt[0] * W / 100, vy = pt[1] * H / 100;
+if (idx === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+});
+ctx.closePath();
+
+if (n.owner === 1) ctx.fillStyle = "#1d4ed8";
+else if (n.owner === 2) ctx.fillStyle = "#b91c1c";
+else ctx.fillStyle = "#334155";
+ctx.fill();
+
+if (n.id === specSelectedId) {
+ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+ctx.fill();
+} else if (validTargets.includes(n.id)) {
+ctx.fillStyle = "rgba(74, 222, 128, 0.22)";
+ctx.fill();
+}
+
+ctx.lineJoin = "round";
+if (n.id === specSelectedId) {
+ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3;
+} else if (validTargets.includes(n.id)) {
+ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2.5;
+} else if (n.isTower) {
+ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.2;
+} else {
+ctx.strokeStyle = "#070b14"; ctx.lineWidth = 2;
+}
+ctx.stroke();
+});
+
+const railY = 0.14 * H;
+ctx.fillStyle = "rgba(148, 163, 184, 0.15)";
+ctx.fillRect(0, railY - 6, W, 12);
+ctx.strokeStyle = "#94a3b8";
+ctx.lineWidth = 1.5;
+ctx.setLineDash([8, 6]);
+ctx.beginPath(); ctx.moveTo(0, railY); ctx.lineTo(W, railY); ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle = "#94a3b8";
+ctx.font = "800 9px system-ui, sans-serif";
+ctx.textAlign = "left";
+ctx.fillText("Ж/Д МАГИСТРАЛЬ УЛЬЯНОВСКА", 10, railY - 9);
+
+specNodes.forEach(n => {
+n.links.forEach(targetId => {
+if (n.id < targetId) {
+const t = getSpecNode(targetId);
+if (!t) return;
+ctx.beginPath();
+ctx.moveTo(n.x * W / 100, n.y * H / 100);
+ctx.lineTo(t.x * W / 100, t.y * H / 100);
+ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
+ctx.lineWidth = 2;
+ctx.setLineDash([4, 4]);
+ctx.stroke();
+ctx.setLineDash([]);
+}
+});
+});
+
+specNodes.forEach(n => {
+const cx = n.x * W / 100, cy = n.y * H / 100;
+ctx.font = "800 10px system-ui, sans-serif";
+ctx.textAlign = "center";
+ctx.fillStyle = "rgba(7, 11, 20, 0.85)";
+ctx.fillText(n.name.toUpperCase(), cx + 1, cy - 14);
+ctx.fillStyle = n.isTower ? "#38bdf8" : "#f8fafc";
+ctx.fillText(n.name.toUpperCase(), cx, cy - 15);
+
+if (n.sub) {
+ctx.font = "700 8px system-ui, sans-serif";
+ctx.fillStyle = "#fde047";
+ctx.fillText(n.sub, cx, cy + 22);
+}
+
+const bw = 40, bh = 19;
+ctx.fillStyle = "#090d16";
+ctx.fillRect(cx - bw / 2, cy - 9, bw, bh);
+ctx.strokeStyle = n.owner === 1 ? "#60a5fa" : n.owner === 2 ? "#f87171" : "#94a3b8";
+ctx.lineWidth = 1.5;
+ctx.strokeRect(cx - bw / 2, cy - 9, bw, bh);
+
+ctx.fillStyle = n.owner === 1 ? "#3b82f6" : n.owner === 2 ? "#ef4444" : "#64748b";
+ctx.fillRect(cx - bw / 2 + 2, cy - 7, 5, bh - 4);
+
+ctx.fillStyle = "#ffffff";
+ctx.font = "900 11px system-ui, sans-serif";
+ctx.fillText(n.army, cx + 3, cy + 4);
+});
+
+ctx.restore();
+}
+
+function setupSpecCanvasControls() {
+const canvas = document.getElementById("specCanvas");
+if (!canvas) return;
+canvas.addEventListener("pointerdown", e => {
+const rect = canvas.getBoundingClientRect();
+const px = ((e.clientX - rect.left) / rect.width) * 100;
+const py = ((e.clientY - rect.top) / rect.height) * 100;
+let hit = null;
+for (const n of specNodes) {
+if (SPEC_POLYS[n.id] && pointInPoly(px, py, SPEC_POLYS[n.id])) { hit = n; break; }
+}
+if (!hit) {
+let best = 14;
+specNodes.forEach(n => {
+const d = Math.hypot(n.x - px, n.y - py);
+if (d < best) { best = d; hit = n; }
+});
+}
+if (hit) onSpecNodeClick(hit.id);
+});
+window.addEventListener("resize", () => {
+if (document.getElementById("specOverlay").style.display === "flex") renderSpecMap();
 });
 }
 function onSpecNodeClick(id) {
@@ -2686,17 +2789,31 @@ const troops = from.army - 1;
 if (troops <= 0) return;
 const effAtk = troops * 1.0;
 const effDef = to.army * 1.0;
+if (from.owner === to.owner) {
+from.army -= troops;
+to.army += troops;
+specFloats.push({ x: to.x, y: to.y - 4, text: `+${troops}`, color: "#4ade80", life: 1.0 });
+playSound('click');
+if (from.owner === 1) setSpecStatus(`Переброшено +${troops} бойцов на точку «${to.name}».`);
+return;
+}
 if (effAtk > effDef) {
 const attackerLoss = Math.max(1, Math.ceil((effDef / 1.0) * 0.5));
 const survivors = Math.max(1, troops - attackerLoss);
 to.army = survivors;
 to.owner = from.owner;
 from.army = 1;
+specEffects.push({ id: to.id, color: "#facc15", life: 1.0 });
+specFloats.push({ x: to.x, y: to.y - 4, text: `ЗАХВАТ!`, color: "#facc15", life: 1.0 });
+playSound('capture');
 if (from.owner === 1) setSpecStatus(`Точка «${to.name}» зачищена! Твои потери: ${attackerLoss}.`);
 } else {
 const defenderLoss = Math.max(1, Math.ceil((effAtk / 1.0) * 0.7));
 to.army = Math.max(1, to.army - defenderLoss);
 from.army = 1;
+specEffects.push({ id: to.id, color: "#ef4444", life: 1.0 });
+specFloats.push({ x: to.x, y: to.y - 4, text: `-${troops}`, color: "#ef4444", life: 1.0 });
+playSound('lose');
 if (from.owner === 1) setSpecStatus(`Атака на «${to.name}» отбита! Твои потери: ${troops}, враг потерял: ${defenderLoss}.`);
 }
 }
@@ -2994,11 +3111,28 @@ empEffects[i].life -= 0.08;
 if (empEffects[i].life <= 0) empEffects.splice(i, 1);
 dirty = true;
 }
+const envAnim = getEnvState();
+if (districts.length && (envAnim.season === "winter" || envAnim.season === "autumn")) dirty = true;
 if (dirty) render();
+
+let specDirty = false;
+for (let i = specFloats.length - 1; i >= 0; i--) {
+specFloats[i].y -= 0.45;
+specFloats[i].life -= 0.05;
+if (specFloats[i].life <= 0) specFloats.splice(i, 1);
+specDirty = true;
+}
+for (let i = specEffects.length - 1; i >= 0; i--) {
+specEffects[i].life -= 0.08;
+if (specEffects[i].life <= 0) specEffects.splice(i, 1);
+specDirty = true;
+}
+if (specDirty && document.getElementById("specOverlay").style.display === "flex") renderSpecMap();
 }, 40);
 window.addEventListener("resize", render);
 }
 setupEmpireMapControls();
+setupSpecCanvasControls();
 setupShooterControls();
 document.getElementById("btnSound").innerText = soundEnabled ? "🔊" : "🔇";
 setInterval(roamCat, 5000);
@@ -3010,6 +3144,36 @@ document.getElementById("btnContinue").style.display = "block";
 document.getElementById("playerNameInput").value = playerName === "Командир" ? "" : playerName;
 updateDiffUI();
 updateMoraleBadge();
+
+let swReg = null;
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').then(reg => {
+    swReg = reg;
+  }).catch(() => {});
+}
+
+async function checkAppPatch() {
+  const btn = document.getElementById('btnPatchCheck');
+  if (!swReg) {
+    btn.innerText = '🌐 Перезагрузка с сервера...';
+    location.reload(true);
+    return;
+  }
+  btn.innerText = '⏳ Ищу обновление...';
+  try {
+    await swReg.update();
+    if (swReg.waiting || swReg.installing) {
+      btn.innerText = '⚡ Патч найден! Устанавливаю...';
+      setTimeout(() => location.reload(), 800);
+    } else {
+      btn.innerText = '✅ У вас последняя версия (V8.3)';
+      setTimeout(() => { btn.innerText = '🔄 Проверить патч (V8.3)'; }, 2500);
+    }
+  } catch (e) {
+    btn.innerText = '📡 Нет связи с сервером (офлайн)';
+    setTimeout(() => { btn.innerText = '🔄 Проверить патч (V8.3)'; }, 2500);
+  }
+}
 </script>
 </body>
 </html>
